@@ -12,19 +12,18 @@
 * Brightness keys work via `BrightnessKeys.kext` (1.0.3) + `GFX0.DD1F -> DD02` rename.
 * Still missing: F6 mute LED indicator toggle, F1 help, F4 display switch, F12 airplane mode key.
 
-## USB Map (`USBMap.kext 1.0`)
+## USB Map (`USBMap.kext 1.0`) & Card Reader
 
-Mapped for `MacBookPro16,2-XHCI` (`8086:51ed`, `port-count = 16`):
+Mapped for `MacBookPro16,2-XHCI` (`8086:51ed`, unused `HS05`..`HS09` stubs removed):
 * `HS01`, `HS02`, `SS01`, `SS02` (`UsbConnector = 3`): external USB-A ports
 * `HS04`, `SS03`, `SS04` (`UsbConnector = 10`): external USB-C port
 * `HS03` (`UsbConnector = 255`): HP TrueVision HD Camera (`0408:536c`)
 * `HS10` (`UsbConnector = 255`): Realtek Bluetooth Radio (`0bda:b00c`)
-* `HS05`..`HS09` (`UsbConnector = 255`): unused internal stubs left to clean up in a future USBMap pass
 
-Card reader support has not been mapped/verified yet.
+Card reader support loads `RealtekCardReader.kext` (`0.9.8`) + `RealtekCardReaderFriend.kext` (`1.0.5`) cleanly in `ioreg`, though physical SD card and USB-C hardware testing remain pending.
 
 ## Battery & Sensors
 
-* `VirtualSMC 1.3.8`, `SMCProcessor 1.3.8`, `SMCBatteryManager 1.3.8`, `ECEnabler 1.0.6`, plus `SSDT-EC.aml` and `SSDT-SBUS-MCHC.aml`.
-* Working: battery %, charge status, 60W AC wattage, Full Charge Capacity (2203 mAh), Cycle Count (41), CPU temp/power.
-* Missing/incomplete: battery serial reports literal `"SerialNumber"`, charge/discharge current readout is partial, and there is no EC fan RPM sensor under HWMonitorSMC.
+* `VirtualSMC 1.3.8`, `SMCProcessor 1.3.8`, `SMCSuperIO 1.3.8`, `SMCBatteryManager 1.3.8`, `ECEnabler 1.0.6`, plus `SSDT-EC.aml`, `SSDT-SBUS-MCHC.aml`, and `SSDT-BAT0.aml` (`_BIX -> XBIX`, `_BST -> XBST`).
+* Working: battery %, charge status, 60W AC wattage, Design Capacity (3620 mAh), Full Charge Capacity (2204 mAh), Cycle Count (42), battery model/serial (`HT03XL` / `L11119-855`), voltage/amperage, and CPU temp/power.
+* Missing: no EC fan RPM sensor under HWMonitorSMC.

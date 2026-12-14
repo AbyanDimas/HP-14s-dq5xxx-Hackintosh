@@ -1,0 +1,56 @@
+/*
+ * Intel ACPI Component Architecture
+ * AML/ASL+ Disassembler version 20200925 (64-bit version)
+ * Copyright (c) 2000 - 2020 Intel Corporation
+ * 
+ * Disassembling to symbolic ASL+ operators
+ *
+ * Disassembly of /Users/abyan/HP-14s-dq5xxx-Hackintosh/ACPI-Linux-Dumps/ACPI-Tables/SSDT-XOSI.aml, Mon Dec 14 20:46:50 2026
+ *
+ * Original Table Header:
+ *     Signature        "SSDT"
+ *     Length           0x00000169 (361)
+ *     Revision         0x02
+ *     Checksum         0x42
+ *     OEM ID           "CORP"
+ *     OEM Table ID     "XOSI"
+ *     OEM Revision     0x00001000 (4096)
+ *     Compiler ID      "INTL"
+ *     Compiler Version 0x20240927 (539232551)
+ */
+DefinitionBlock ("", "SSDT", 2, "CORP", "XOSI", 0x00001000)
+{
+    Method (XOSI, 1, NotSerialized)
+    {
+        Local0 = Package (0x12)
+            {
+                "Windows 2000", 
+                "Windows 2001", 
+                "Windows 2001 SP1", 
+                "Windows 2001.1", 
+                "Windows 2001 SP2", 
+                "Windows 2001.1 SP1", 
+                "Windows 2006", 
+                "Windows 2006 SP1", 
+                "Windows 2006.1", 
+                "Windows 2009", 
+                "Windows 2012", 
+                "Windows 2013", 
+                "Windows 2015", 
+                "Windows 2016", 
+                "Windows 2017", 
+                "Windows 2017.2", 
+                "Windows 2018", 
+                "Windows 2018.2"
+            }
+        If (_OSI ("Darwin"))
+        {
+            Return ((Match (Local0, MEQ, Arg0, MTR, Zero, Zero) != Ones))
+        }
+        Else
+        {
+            Return (_OSI (Arg0))
+        }
+    }
+}
+

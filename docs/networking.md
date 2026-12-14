@@ -1,6 +1,6 @@
 # Networking & Bluetooth (RTL8822CE)
 
-Wi-Fi (PCIe 01:00.0, 10ec:c822, subsys 103c:85f7) runs on a custom build of [AirPort_RTW88 2.0.0](https://github.com/AbyanDimas/Realtek-AirPort-Family/releases/tag/v2.0.0-hp14s) (SHA-256 `aaa3d990ee33b3f5aa61bf42e39b599476c1558b82cd3c2c9b2c1a125727c497`).
+Wi-Fi (PCIe 01:00.0, 10ec:c822, subsys 103c:85f7) runs on a custom build of [AirPort_RTW88 2.0.0](https://github.com/AbyanDimas/Realtek-AirPort-Family/releases/tag/v2.0.0-hp14s) (SHA-256 `0c3a49e03a5d5fe8625d0245f4ba127ab84e227dd7bebc38d49c66ab16c4233f`).
 USB Bluetooth (0bda:b00c on HS10) uses RealtekBluetoothFirmware 1.0.0 + BlueToolFixup 2.7.2.
 
 `RealtekRTL8822C.kext` (0.0.6) stays in EFI/OC/Kexts disabled (`Enabled = False`) only as an offline fallback from v1/v2.
