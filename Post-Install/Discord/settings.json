@@ -1,0 +1,17 @@
+{
+  "BACKGROUND_COLOR": "#2c2d32",
+  "offloadAdmControls": true,
+  "DESKTOP_TTI_HTTP_CDT": true,
+  "DESKTOP_PERF_KEEP_RENDERER_LOG_FILE_OPEN": true,
+  "chromiumSwitches": {},
+  "IS_MAXIMIZED": false,
+  "IS_MINIMIZED": false,
+  "WINDOW_BOUNDS": {
+    "x": 173,
+    "y": 55,
+    "width": 1280,
+    "height": 720
+  },
+  "SKIP_HOST_UPDATE": true,
+  "enableHardwareAcceleration": false
+}
