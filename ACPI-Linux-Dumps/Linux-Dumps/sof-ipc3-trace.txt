@@ -1,0 +1,112 @@
+[  254.252137] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000000 at  00000044
+[  254.255110] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000040 at  00000048
+[  254.255142] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIW: 00000000 at  00000048
+[  254.258665] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000000 at  00000048
+[  254.258700] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIW: 00000040 at  00000048
+[  254.260316] sof-audio-pci-intel-tgl 0000:00:1f.3: Current DSP power state: D0I0
+[  254.260332] sof-audio-pci-intel-tgl 0000:00:1f.3: Booting DSP firmware
+[  254.260338] sof-audio-pci-intel-tgl 0000:00:1f.3: fw_state change: 0 -> 2
+[  254.260344] sof-audio-pci-intel-tgl 0000:00:1f.3: loading firmware
+[  254.260348] sof-audio-pci-intel-tgl 0000:00:1f.3: fw_state change: 2 -> 3
+[  254.260373] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000002 at  00000048
+[  254.260398] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIW: 00000000 at  00000048
+[  254.260422] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000000 at  00000044
+[  254.260444] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIW: 00000004 at  00000044
+[  254.260467] sof-audio-pci-intel-tgl 0000:00:1f.3: booting DSP firmware
+[  254.260491] sof-audio-pci-intel-tgl 0000:00:1f.3: period_bytes: 0x0, bufsize: 0x1000
+[  254.260500] sof-audio-pci-intel-tgl 0000:00:1f.3: periods: 2
+[  254.260529] sof-audio-pci-intel-tgl 0000:00:1f.3: IMR restore supported, booting from IMR directly
+[  254.260541] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x4]=0xf010f0f successful
+[  254.260568] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x4]=0xf010f0e successful
+[  254.260586] sof-audio-pci-intel-tgl 0000:00:1f.3: unstall/run core: core_mask = 1
+[  254.260605] sof-audio-pci-intel-tgl 0000:00:1f.3: DSP core(s) enabled? 1 : core_mask 1
+[  254.261159] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0xd4]=0x80000000 successful
+[  254.261183] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80000]=0x5 successful
+[  254.276585] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc rx: 0x70000000
+[  254.276604] sof-audio-pci-intel-tgl 0000:00:1f.3: DSP is ready 0x70000000 offset 0x81000
+[  254.276611] sof-audio-pci-intel-tgl 0000:00:1f.3: fw_state change: 3 -> 6
+[  254.276622] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc rx done: 0x70000000
+[  254.276689] sof-audio-pci-intel-tgl 0000:00:1f.3: firmware boot complete
+[  254.276698] sof-audio-pci-intel-tgl 0000:00:1f.3: fw_state change: 6 -> 7
+[  254.276727] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000000 at  00000048
+[  254.276750] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIW: 00000002 at  00000048
+[  254.276774] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIR: 00000004 at  00000044
+[  254.276795] sof-audio-pci-intel-tgl 0000:00:1f.3: Debug PCIW: 00000000 at  00000044
+[  254.276821] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x40020000
+[  254.277074] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: open
+[  254.277104] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: period bytes min 192, max 16384
+[  254.277111] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: period count min 2, max 16
+[  254.277117] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: buffer bytes max 65536
+[  254.277581] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: hw_params
+[  254.277615] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80]=0x40000 successful
+[  254.277654] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80]=0x40000 successful
+[  254.277676] sof-audio-pci-intel-tgl 0000:00:1f.3: period_bytes: 0x4000, bufsize: 0x10000
+[  254.277683] sof-audio-pci-intel-tgl 0000:00:1f.3: periods: 4
+[  254.277985] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: prepare
+[  254.277998] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: hw_params
+[  254.278009] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80]=0x140000 successful
+[  254.278049] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80]=0x40000 successful
+[  254.278072] sof-audio-pci-intel-tgl 0000:00:1f.3: period_bytes: 0x4000, bufsize: 0x10000
+[  254.278076] sof-audio-pci-intel-tgl 0000:00:1f.3: periods: 4
+[  254.278097] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30100000
+[  254.278289] sof-audio-pci-intel-tgl 0000:00:1f.3: widget PIPELINE.10.DMIC0.IN setup complete
+[  254.278295] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30010000
+[  254.278603] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x80010000
+[  254.279070] sof-audio-pci-intel-tgl 0000:00:1f.3: widget DMIC0.IN setup complete
+[  254.279082] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30200000
+[  254.279217] sof-audio-pci-intel-tgl 0000:00:1f.3: widget BUF10.2 setup complete
+[  254.279223] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30010000
+[  254.279402] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x50030000
+[  254.279923] sof-audio-pci-intel-tgl 0000:00:1f.3: widget EQIIR10.0 setup complete
+[  254.279933] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30200000
+[  254.280088] sof-audio-pci-intel-tgl 0000:00:1f.3: widget BUF10.1 setup complete
+[  254.280094] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30010000
+[  254.280258] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x50010000
+[  254.280530] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x50010000
+[  254.280781] sof-audio-pci-intel-tgl 0000:00:1f.3: widget Dmic0 setup complete
+[  254.280786] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30200000
+[  254.280899] sof-audio-pci-intel-tgl 0000:00:1f.3: widget BUF10.0 setup complete
+[  254.280904] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30010000
+[  254.281080] sof-audio-pci-intel-tgl 0000:00:1f.3: widget PCM6C setup complete
+[  254.281086] sof-audio-pci-intel-tgl 0000:00:1f.3: setting up route BUF10.0 -> PCM6C
+[  254.281089] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30030000
+[  254.281225] sof-audio-pci-intel-tgl 0000:00:1f.3: setting up route Dmic0 -> BUF10.0
+[  254.281229] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30030000
+[  254.281349] sof-audio-pci-intel-tgl 0000:00:1f.3: setting up route BUF10.1 -> Dmic0
+[  254.281353] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30030000
+[  254.281504] sof-audio-pci-intel-tgl 0000:00:1f.3: setting up route EQIIR10.0 -> BUF10.1
+[  254.281508] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30030000
+[  254.281642] sof-audio-pci-intel-tgl 0000:00:1f.3: setting up route BUF10.2 -> EQIIR10.0
+[  254.281646] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30030000
+[  254.281781] sof-audio-pci-intel-tgl 0000:00:1f.3: setting up route DMIC0.IN -> BUF10.2
+[  254.281785] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30030000
+[  254.281919] sof-audio-pci-intel-tgl 0000:00:1f.3: tplg: complete pipeline PIPELINE.10.DMIC0.IN id 57
+[  254.281924] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30130000
+[  254.282522] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: stream_tag 1
+[  254.282527] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x60010000
+[  254.282971] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm: stream dir 1, posn mailbox offset is 790528
+[  254.283112] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: trigger (cmd: 1)
+[  254.283464] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80]=0x2014001e successful
+[  254.283470] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x60040000
+[  257.315376] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: trigger (cmd: 0)
+[  257.315394] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x60050000
+[  257.315891] sof-audio-pci-intel-tgl 0000:00:1f.3: FW Poll Status: reg[0x80]=0x20140000 successful
+[  257.315915] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x60030000
+[  257.316356] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: hw_free
+[  257.316409] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30020000
+[  257.316823] sof-audio-pci-intel-tgl 0000:00:1f.3: widget DMIC0.IN freed
+[  257.316835] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30210000
+[  257.317160] sof-audio-pci-intel-tgl 0000:00:1f.3: widget BUF10.2 freed
+[  257.317194] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30020000
+[  257.317490] sof-audio-pci-intel-tgl 0000:00:1f.3: widget EQIIR10.0 freed
+[  257.317502] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30210000
+[  257.317765] sof-audio-pci-intel-tgl 0000:00:1f.3: widget BUF10.1 freed
+[  257.317769] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30020000
+[  257.318006] sof-audio-pci-intel-tgl 0000:00:1f.3: widget Dmic0 freed
+[  257.318009] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30210000
+[  257.318310] sof-audio-pci-intel-tgl 0000:00:1f.3: widget BUF10.0 freed
+[  257.318321] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30020000
+[  257.318668] sof-audio-pci-intel-tgl 0000:00:1f.3: ipc tx: 0x30110000
+[  257.319477] sof-audio-pci-intel-tgl 0000:00:1f.3: widget PIPELINE.10.DMIC0.IN freed
+[  257.319485] sof-audio-pci-intel-tgl 0000:00:1f.3: widget PCM6C freed
+[  257.319710] sof-audio-pci-intel-tgl 0000:00:1f.3: pcm6 (DMIC), dir 1: Entry: close
