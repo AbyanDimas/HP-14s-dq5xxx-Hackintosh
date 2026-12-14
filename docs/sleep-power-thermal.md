@@ -6,7 +6,7 @@ HP 14s-dq5xxx uses Modern Standby (S0ix) in firmware with no legacy S3 support.
 
 * ACPI: `SSDT-DEEPIDLE.aml` (enables `LPS0` / `_GPE` `LXEN` on Darwin)
 * Kexts: `S0ixStandby.kext` (0.10.3 custom build), `DeepIdleInputWake.kext` (1.1.1), `HibernationFixup.kext` (1.5.4)
-* Boot-args: `-s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm -s0ixpcidump`
+* Boot-args: `-s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm` (add `-s0ixpcidump` only when capturing PCIe/LTR debug dumps)
 * pmset: `hibernatemode 0 standby 0 darkwakes 0 tcpkeepalive 0 powernap 0 proximitywake 0 ttyskeepawake 0 disksleep 1` (battery: `lowpowermode 1 lessbright 1 displaysleep 5`)
 
 ## Observed Behavior

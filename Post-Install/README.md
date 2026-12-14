@@ -2,9 +2,14 @@
 
 Steps needed after installing macOS Sonoma 14.8.9 (23J631).
 
-## 1. WhateverXe-Graphics Runtime
+## 1. WhateverXe-Graphics & XeVP9 Runtime
 Installed [WhateverXe-Graphics-0.4.6.pkg](https://github.com/b00t0x/WhateverXe-Graphics/releases) (upgraded from initial 0.4.4.pkg).
-Places AppleIntelTGLCompat.kext, AppleIntelTGLGraphics.kext, and AppleIntelTGLGraphicsFramebuffer.kext under /Library/Extensions, plus the GL/MTL/VA/XeCompilerAdapter/XeOpenCL bundles under /Library/GPUBundles.
+Places `AppleIntelTGLCompat.kext`, `AppleIntelTGLGraphics.kext`, and `AppleIntelTGLGraphicsFramebuffer.kext` under `/Library/Extensions`, plus the GL/MTL/VA/XeCompilerAdapter/XeOpenCL bundles under `/Library/GPUBundles`.
+
+Optional hardware VP9 decode (`XeVP9`):
+* `EFI/OC/Kexts/VP9SigningAnchor.kext` injects the `hp14s-vp9` AMFI signing anchor alongside `b00t0x`.
+* `/Library/GPUBundles/AppleIntelTGLGraphicsVADriver.bundle` carries the `V9` library (weak-linked by `P`), enabled by `/Library/GPUBundles/G15VP9.conf` (`on`), `/Library/GPUBundles/G15VP9.modo` (`envio`), and boot-arg `-wex-vp9`.
+* See [docs/graphics.md](../docs/graphics.md) for verification flags.
 
 Requires csr-active-config `03080000`, SecureBootModel `Disabled`, AMFIAnchor 0.1.2, and AMFIAnchorInjector 1.0.0. Approve extension loading / rebuild kernel collection and reboot.
 

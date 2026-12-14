@@ -58,8 +58,9 @@ AvoidRuntimeDefrag, DevirtualiseMmio, EnableSafeModeSlide, FixupAppleEfiImages, 
 * Bluetooth NVRAM keys: bluetoothExternalDongleFailed = `00`, bluetoothHostControllerSwitchBehavior = `always`, bluetoothInternalControllerInfo = `0000000000000000000000000000`
 * boot-args:
   ```text
-  -allow3d -disablegfxfirmware -igfxdvmt -s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -tgldmicadlsvc -btlfxboardid -btlfxallowanyaddr -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm -s0ixpcidump lilucpu=16
+  -allow3d -disablegfxfirmware -igfxdvmt -s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -tgldmicadlsvc -btlfxboardid -btlfxallowanyaddr -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm lilucpu=16 -wex-vp9
   ```
+* `Misc -> Debug`: `AppleDebug = False`, `ApplePanic = False`, `DisableWatchDog = False`, `DisplayLevel = 0`, `Target = 0` for clean daily boots (`DebugEnhancer.kext` also stays disabled in `Kernel -> Add`; re-enable `Target = 67` / `AppleDebug = True` / `DebugEnhancer` when capturing R&D logs).
 
 ### UEFI
 Drivers: OpenRuntime.efi, HfsPlus.efi, ResetNvramEntry.efi, OpenCanopy.efi, AudioDxe.efi.

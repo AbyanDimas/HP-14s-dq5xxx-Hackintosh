@@ -28,3 +28,7 @@ Result: `Internal Microphone (TGLDmic)` shows up as a 2ch 48 kHz built-in defaul
 
 HP brightness keys need an ACPI rename so BrightnessKeys.kext (`1.0.3`) catches them alongside `SSDT-PNLF.aml`:
 `Notify GFX0.DD1F -> DD02` (`865e5e5e2e4746583044443146` -> `865e5e5e2e4746583044443032`).
+
+## External HDMI Audio (Draft / Paused)
+
+Intel Display Audio (`0x8086281c` on Codec 2) does not bind out of the box on Sonoma `AppleHDA 540.3`. Exploratory `-wex-hdmi-audio` prototype work is saved as a draft so internal ALC236 remains stable: [docs/drafts/hdmi-audio.md](drafts/hdmi-audio.md).
