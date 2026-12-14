@@ -27,7 +27,8 @@ Keep `-nodisplaysleepDC6 dc6config=0` in `boot-args`. Without DMC firmware on Al
 
 * H.264 & HEVC: hardware encode (H.264) and decode (H.264/HEVC) work via `AppleIntelTGLGraphicsVADriver`
 * VP9: hardware decode enabled via `-wex-vp9` + `XeVP9` (`IOGVAXDecode = "2"`)
-* VP8 / AV1: CPU software fallback only (no Intel macOS driver/VideoToolbox path yet)
+* AV1 (`'av01'`): hardware decode enabled via [AbyanDimas/XeAV1](https://github.com/AbyanDimas/XeAV1) (`XeAV1.kext` + `XeAV1.bundle` + `XeAV1Ldr` installed by `XeAV1-v1.0.3-macOS.pkg`) using Gen12 AVP VDBOX (`IGAccelVideoContextMedia` `0x101`)
+* VP8: CPU software fallback only (no Intel macOS driver/VideoToolbox path)
 * External HDMI Video: works cleanly on hotplug without glitching
 * External HDMI Audio: currently disabled/reverted to draft (`-wex-hdmi-audio` removed) to preserve internal ALC236 audio stability; see [docs/drafts/hdmi-audio.md](drafts/hdmi-audio.md)
 * `MTLCompilerService` sandbox denies on `/Library/GPUBundles/XeCompilerAdapter.bundle` in syslog are harmless
@@ -42,4 +43,5 @@ Expected `ioreg` properties after boot (`ioreg -lw0 | grep -E "TGL|WEX|EnableMul
 * `WEXDisplay13SleepWellsReady = Yes`
 * `EnableMultiContext = 1`
 * `IOGVAXDecode = "2"`
+* `XeAV1Supported = Yes`
 * `LoadedAnchors` includes both `"b00t0x"` and `"hp14s-vp9"`

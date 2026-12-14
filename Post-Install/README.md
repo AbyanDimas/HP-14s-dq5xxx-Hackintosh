@@ -11,6 +11,11 @@ Optional hardware VP9 decode (`XeVP9`):
 * `/Library/GPUBundles/AppleIntelTGLGraphicsVADriver.bundle` carries the `V9` library (weak-linked by `P`), enabled by `/Library/GPUBundles/G15VP9.conf` (`on`), `/Library/GPUBundles/G15VP9.modo` (`envio`), and boot-arg `-wex-vp9`.
 * See [docs/graphics.md](../docs/graphics.md) for verification flags.
 
+Hardware AV1 (`'av01'`) decode (`XeAV1`):
+* Download `XeAV1-v1.0.3-macOS.pkg` from [AbyanDimas/XeAV1](https://github.com/AbyanDimas/XeAV1/releases/tag/v1.0.3) and run the `.pkg` installer (installs `XeAV1.bundle` + `XeAV1Ldr` into `/Library/GPUBundles/` and patches `AppleIntelTGLGraphicsMTLDriver.bundle` with backup under `/Library/XeAV1-backup/`).
+* `EFI/OC/Kexts/XeAV1.kext` grants scoped `Sandbox.kext` read/execute admission for `/Library/GPUBundles/XeAV1.bundle` (`XeAV1Supported = Yes`).
+* Uninstall userspace runtime anytime via `sudo "/Library/Application Support/XeAV1/Tools/install.sh" remove`.
+
 Requires csr-active-config `03080000`, SecureBootModel `Disabled`, AMFIAnchor 0.1.2, and AMFIAnchorInjector 1.0.0. Approve extension loading / rebuild kernel collection and reboot.
 
 Optional HAL companion for internal mic: copy `TGLDmic.driver` from [AbyanDimas/TGLDmic-Enhanced](https://github.com/AbyanDimas/TGLDmic-Enhanced/releases/tag/v1.0.0-hp14s) into `/Library/Audio/Plug-Ins/HAL/`.
