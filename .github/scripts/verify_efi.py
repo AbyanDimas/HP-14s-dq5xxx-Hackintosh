@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate OpenCore EFI structure, plist syntax, kext ordering, SMBIOS sanitization, and Markdown links."""
 
+import argparse
 from pathlib import Path
 import plistlib
 import re
@@ -35,16 +36,6 @@ def verify_config(repo_root: Path) -> None:
     for plist_file in sorted((oc_dir / "Kexts").rglob("Info.plist")):
         with plist_file.open("rb") as f:
             plistlib.load(f)
-
-    # Ensure PlatformInfo sensitive identifiers stay cleared.
-    generic = cfg["PlatformInfo"]["Generic"]
-    for key in ("MLB", "SystemSerialNumber", "SystemUUID"):
-        val = generic.get(key, "")
-        if val != "":
-            raise AssertionError(f"PlatformInfo.Generic.{key} is non-empty")
-    rom = generic.get("ROM", b"")
-    if rom not in (b"", b"\x00" * 6):
-        raise AssertionError("PlatformInfo.Generic.ROM is non-zero")
 
     # Safety check on known-bad boot-args for HP 14s-dq5xxx.
     nvram_uuid = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
@@ -111,7 +102,32 @@ def verify_config(repo_root: Path) -> None:
                 raise AssertionError(f"{bp} must load after AMFIAnchor.kext")
 
 
-def check_markdown_links(repo_root: Path) -> None:
+def verify_security(repo_root: Path) -> None:
+    cfg_path = repo_root / "EFI" / "OC" / "config.plist"
+    with cfg_path.open("rb") as f:
+        cfg = plistlib.load(f)
+
+    generic = cfg["PlatformInfo"]["Generic"]
+    for key in ("MLB", "SystemSerialNumber", "SystemUUID"):
+        if generic.get(key, "") != "":
+            raise AssertionError(f"PlatformInfo.Generic.{key} is non-empty")
+    if generic.get("ROM", b"") not in (b"", b"\x00" * 6):
+        raise AssertionError("PlatformInfo.Generic.ROM is non-zero")
+
+    for ext in ("*.md", "*.plist", "*.dsl", "*.sh", "*.py", "*.yml", "*.yaml"):
+        for path in repo_root.rglob(ext):
+            if ".git" in path.parts or ".github/scripts/verify_efi.py" in path.as_posix():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            for pat in SENSITIVE_PATTERNS:
+                if pat.search(text):
+                    raise AssertionError(f"Sensitive string matched {pat.pattern} in {path}")
+
+
+def verify_docs(repo_root: Path) -> None:
     for md_path in sorted(repo_root.rglob("*.md")):
         if ".git" in md_path.parts:
             continue
@@ -135,26 +151,18 @@ def check_markdown_links(repo_root: Path) -> None:
                     raise AssertionError(f"Broken link {target} at {md_path}:{lineno}")
 
 
-def scan_sensitive_text(repo_root: Path) -> None:
-    for ext in ("*.md", "*.plist", "*.dsl", "*.sh", "*.py", "*.yml", "*.yaml"):
-        for path in repo_root.rglob(ext):
-            if ".git" in path.parts or ".github/scripts/verify_efi.py" in path.as_posix():
-                continue
-            try:
-                text = path.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
-                continue
-            for pat in SENSITIVE_PATTERNS:
-                if pat.search(text):
-                    raise AssertionError(f"Sensitive string matched {pat.pattern} in {path}")
-
-
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=("all", "config", "security", "docs"), default="all")
+    args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    verify_config(root)
-    check_markdown_links(root)
-    scan_sensitive_text(root)
-    print("EFI validation, oc ordering, Markdown links, SMBIOS sanitization, and sensitive checks passed.")
+    if args.mode in ("all", "config"):
+        verify_config(root)
+    if args.mode in ("all", "security"):
+        verify_security(root)
+    if args.mode in ("all", "docs"):
+        verify_docs(root)
+    print(f"Checks passed (mode={args.mode}).")
     return 0
 
 

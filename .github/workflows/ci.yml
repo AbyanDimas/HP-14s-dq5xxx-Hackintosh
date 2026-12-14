@@ -14,25 +14,20 @@ env:
   OPENCORE_VERSION: "1.0.8"
 
 jobs:
-  validate-efi:
-    name: validate-efi
+  verify-config:
+    name: verify-config
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Cache OpenCore ocvalidate
         id: cache-oc
         uses: actions/cache@v4
         with:
           path: .oc-tools
           key: ocvalidate-${{ env.OPENCORE_VERSION }}-linux
-
       - name: Download OpenCore ocvalidate
         if: steps.cache-oc.outputs.cache-hit != 'true'
         run: |
@@ -43,9 +38,29 @@ jobs:
             Utilities/ocvalidate/ocvalidate.linux -d .oc-tools
           chmod +x .oc-tools/ocvalidate.linux
           rm -f /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip
-
-      - name: Validate OpenCore config.plist schema with ocvalidate
+      - name: Run ocvalidate on config.plist
         run: ./.oc-tools/ocvalidate.linux EFI/OC/config.plist
+      - name: Verify plists, ACPI tables, kext order, and Mach-O headers
+        run: python3 .github/scripts/verify_efi.py --mode config
 
-      - name: Validate OpenCore EFI, kext order, SMBIOS sanitization, and Markdown links
-        run: python3 .github/scripts/verify_efi.py
+  verify-security:
+    name: verify-security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify SMBIOS sanitization and scan sensitive strings
+        run: python3 .github/scripts/verify_efi.py --mode security
+
+  verify-docs:
+    name: verify-docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Markdown relative links and images
+        run: python3 .github/scripts/verify_efi.py --mode docs
