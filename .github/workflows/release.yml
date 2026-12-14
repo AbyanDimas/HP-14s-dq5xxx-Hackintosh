@@ -1,0 +1,65 @@
+name: Release EFI
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  OPENCORE_VERSION: "1.0.8"
+
+jobs:
+  release-efi:
+    name: release-efi
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download OpenCore ocvalidate
+        run: |
+          mkdir -p /tmp/oc-tools
+          curl -fsSL -o /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip \
+            "https://github.com/acidanthera/OpenCorePkg/releases/download/${{ env.OPENCORE_VERSION }}/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip"
+          unzip -j -o /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip \
+            Utilities/ocvalidate/ocvalidate.linux -d /tmp/oc-tools
+          chmod +x /tmp/oc-tools/ocvalidate.linux
+          rm -f /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip
+
+      - name: Run ocvalidate and EFI integrity checks
+        run: |
+          /tmp/oc-tools/ocvalidate.linux EFI/OC/config.plist
+          python3 .github/scripts/verify_efi.py
+
+      - name: Package sanitized EFI archive
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ZIP="/tmp/HP-14s-dq5xxx-EFI-${TAG}.zip"
+          zip -r -q "$ZIP" EFI -x "*.DS_Store" "*__MACOSX*" "*.bak*"
+          echo "ARCHIVE_PATH=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Publish or update GitHub release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ARCHIVE_PATH" --clobber
+          elif [[ "$TAG" == *-pre* ]]; then
+            gh release create "$TAG" "$ARCHIVE_PATH" \
+              --prerelease \
+              --title "$TAG" \
+              --generate-notes
+          else
+            gh release create "$TAG" "$ARCHIVE_PATH" \
+              --title "$TAG" \
+              --generate-notes
+          fi

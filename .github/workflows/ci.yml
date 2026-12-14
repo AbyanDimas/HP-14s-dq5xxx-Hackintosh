@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  OPENCORE_VERSION: "1.0.8"
+
 jobs:
   validate-efi:
     name: validate-efi
@@ -23,5 +26,26 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate OpenCore EFI, plists, and SMBIOS sanitization
+      - name: Cache OpenCore ocvalidate
+        id: cache-oc
+        uses: actions/cache@v4
+        with:
+          path: .oc-tools
+          key: ocvalidate-${{ env.OPENCORE_VERSION }}-linux
+
+      - name: Download OpenCore ocvalidate
+        if: steps.cache-oc.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .oc-tools
+          curl -fsSL -o /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip \
+            "https://github.com/acidanthera/OpenCorePkg/releases/download/${{ env.OPENCORE_VERSION }}/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip"
+          unzip -j -o /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip \
+            Utilities/ocvalidate/ocvalidate.linux -d .oc-tools
+          chmod +x .oc-tools/ocvalidate.linux
+          rm -f /tmp/OpenCore-${{ env.OPENCORE_VERSION }}-RELEASE.zip
+
+      - name: Validate OpenCore config.plist schema with ocvalidate
+        run: ./.oc-tools/ocvalidate.linux EFI/OC/config.plist
+
+      - name: Validate OpenCore EFI, kext order, SMBIOS sanitization, and Markdown links
         run: python3 .github/scripts/verify_efi.py
