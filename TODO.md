@@ -20,6 +20,6 @@
   - `Misc.Debug` clean (`AppleDebug=False`, `ApplePanic=False`, `Target=0`, `DisplayLevel=0`)
   - `XeAV1Supported = Yes` and `VTIsHardwareDecodeSupported('av01') = 1` intact.
 
-## 4. Video Codecs (`XeVP9` Standalone Migration)
-- Build standalone `AbyanDimas/XeVP9` repo following `AbyanDimas/XeAV1` architecture (`VTRegisterVideoDecoderWithInfo('vp09')` + Gen12 `HCP_*` via `IGAccelVideoContextMedia` + `.pkg` installer + CI), removing dependence on hardcoded `AppleIntelTGLGraphicsVADriver` binary detours (`desvio.py` / `VP9SigningAnchor.kext`).
-- Later evaluate migrating `hp14s` from `V9`/`desvio.py` to the clean standalone `XeVP9.pkg` + `XeVP9.kext` once verified.
+## 4. Video Codecs (`XeVP9` Standalone Migration — Done in `v1.1.0`)
+- Migrated `AbyanDimas/XeVP9` (`v1.1.0`) to standalone `VTRegisterVideoDecoderWithInfo` architecture supporting both **VP9 (`'vp09'`) via Gen12 HCP** and **VP8 (`'vp08'`) via Gen12 MFX** (`XeVP9.bundle` + `XeVP9Ldr` + `XeVP9.kext` + `.pkg` installer + CI).
+- Replaced legacy `V9` / `desvio.py` / `G15VP9.conf` detours in `AppleIntelTGLGraphicsVADriver.bundle` (restored pristine Apple-signed bundle), removed `-wex-vp9`, and kept `VP9SigningAnchor.kext` for `HP14S VP9 Software Signing` across `XeAV1`, `XeVP9`, and `AppleIntelTGLGraphicsMTLDriver.bundle`.
