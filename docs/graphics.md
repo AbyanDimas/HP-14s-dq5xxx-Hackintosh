@@ -1,7 +1,7 @@
 # Graphics, VideoToolbox & Metal (Intel UHD 8086:46b3)
 
 Hardware: Intel UHD Graphics `8086:46b3` (rev `0x0c`, Alder Lake-U 64 EU), eDP `1920x1080` panel scaled `1600x900 @ 60.00Hz` + external HDMI video output, Metal 2, 1536 MB VRAM.
-Kext: custom `WhateverXe 0.9.1` (SHA-256 `3ff6328c3e95317720a5c401f82253adea10e2248ef1ee7501fe30d608dac4b9`, commit `4a7941b`) + `XeAV1.kext 1.0.0` + `XeVPx.kext 1.2.0` + `VP9SigningAnchor.kext 1.0.0` + `WhateverXe-Graphics-0.4.6.pkg`.
+Kext: custom `WhateverXe 0.9.2` (SHA-256 `4e2769b903f0c454f25b83331e06a0a5a57cdcb519180e83d26bbbba6d523652`, commit `c0102a5`) + `XeAV1.kext 1.0.0` + `XeVPx.kext 1.2.0` + `VP9SigningAnchor.kext 1.0.0` + `WhateverXe-Graphics-0.4.6.pkg`.
 
 Framebuffer properties on `PciRoot(0x0)/Pci(0x2,0x0)`:
 `framebuffer-patch-enable = 01000000`, `framebuffer-stolenmem = 0000c003`.
@@ -9,7 +9,7 @@ Framebuffer properties on `PciRoot(0x0)/Pci(0x2,0x0)`:
 Active graphics boot-args:
 `-allow3d -disablegfxfirmware -igfxdvmt -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells`
 
-## Patches in WhateverXe 0.9.1 & Userspace Metal Driver
+## Patches in WhateverXe 0.9.2 & Userspace Metal Driver
 
 1. **CSB12-intake no-op fix (`kern_xe.cpp`):** Hardware CSB entries can report a non-zero same-context completion (`away == to && !away.idle() && !newQueue && detail == 0 && raw != 0`), which stock validation treated as fatal (`CSB12-intake error=4`). This patch consumes that case cleanly without panicking.
 2. **TGLCodechalPitchFix (`kern_xe.cpp`, #235):** `AppleIntelTGLGraphicsVADriver` double-applies `SurfacePitch` in `DW2[20:3]` before `IGAccelVideoContext::patch_codechal_command_buffer` (`0x77a6e`), causing H.264 sharescreen corruption, bitrate overshoot, and `.gpuRestart`. `installTGLCodechalPitchFix` masks `entry[2] &= 0xFFE00007U` beforehand.
@@ -18,7 +18,7 @@ Active graphics boot-args:
 5. **External HDMI Video Fix — Display13 DBuf/WM/MBUS (#297) & HDMI 8bpc EDID (#268):** Fixes severe external HDMI hotplug glitching/corruption on Alder Lake Display13 (`kern_display13_dbuf.hpp`, `kern_display13_wm.hpp`, `kern_display13_fb_memory.hpp`, `kern_hdmi_edid.hpp`, `kern_display13_power.hpp`), aligning DBuf/watermark/MBUS allocation and clamping HDMI EDID pixel formats cleanly to 8bpc.
 6. **Standalone Hardware VP9 & VP8 Decode ([AbyanDimas/XeVPx](https://github.com/AbyanDimas/XeVPx) `v1.2.0`):** Registers `'vp09'` (VP9 Profile 0 8-bit & Profile 2 10-bit via Gen12 HCP VDBOX) and `'vp08'` (VP8 8-bit via Gen12 MFX VDBOX) directly via `VTRegisterVideoDecoderWithInfo` (`XeVPx.bundle` + `XeVPxLdr` chained cleanly on `AppleIntelTGLGraphicsMTLDriver.bundle` alongside `XeAV1Ldr`), keeping `AppleIntelTGLGraphicsVADriver.bundle` pristine Apple-signed and removing the legacy `-wex-vp9` / `desvio.py` / `G15VP9.conf` detour. `VP9SigningAnchor.kext` (`com.hp14s.VP9SigningAnchor`) continues anchoring `HP14S VP9 Software Signing` alongside `b00t0x`.
 7. **Native `EnableMultiContext = 1` (`-wex-noccs` removed):** Keeping `-wex-noccs` forced compute shaders (such as `mediaanalysisd` `GPGPU_WALKER`) onto `RCS` (`PRB0`) instead of `CCS`. When entering `darkwakelinger` from a Discord video call followed by a `NotificationCenter` `DisplayWake`, `RCS` hung (`INSTDONE_1 = 0xffdfffff`, `Darkwake Exit Failure`). Removing `-wex-noccs` keeps `EnableMultiContext = 1` and eliminates the sleep/wake blackscreen.
-8. **Host-Scheduler & VDBOX Hang Prevention (`kern_tgl_hangfix.hpp`, `v0.9.1`):**
+8. **Host-Scheduler & VDBOX Hang Prevention (`kern_tgl_hangfix.hpp`, `v0.9.1` -> enabled on Display13 in `v0.9.2`):**
    * **`Wa_14011060649` (`-wex-noiecp` opt-out):** Sets `VDBOX_CGCTL3F10` (`0x1C3F10`) bit 22 (`IECPUNIT_CLKGATE_DIS`) on `VCS0` under dedicated ForceWake bit 7 to avoid Gen12 VDBOX clock-gating hangs.
    * **`TGLSemKick` (`-wex-nosemkick` opt-out, WEX #239):** Polls `RCS` (`0x2000`) and `BCS` (`0x22000`) for wedged `MI_SEMAPHORE_WAIT` (`RING_WAIT_SEMAPHORE` bit `0x400` stalled at unchanged `ACTHD` >= `1000 ms`) and issues Apple's `clearSemaphoreWait` register write under ForceWake instead of letting `WindowServer` lock up indefinitely.
    * **`TGLScanlineKick` (`-wex-noscanlinekick` opt-out, WEX #320):** Drains `IGHardwareCommandStreamer5::handleSoftwareContextSwitchInterrupt` inline inside `IGScheduler5::checkForProgress` when entered holding the streamer's `IOWorkLoop` gate (`commandQueueStop` deadlock avoidance).
