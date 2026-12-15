@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>XeVP9</string>
+	<string>XeVPx</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.abyan.XeVP9</string>
+	<string>com.abyan.XeVPx</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>XeVP9</string>
+	<string>XeVPx</string>
 	<key>CFBundlePackageType</key>
 	<string>KEXT</string>
 	<key>CFBundleShortVersionString</key>
@@ -20,14 +20,14 @@
 	<string>1.0.0</string>
 	<key>IOKitPersonalities</key>
 	<dict>
-		<key>com.abyan.XeVP9</key>
+		<key>com.abyan.XeVPx</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>com.abyan.XeVP9</string>
+			<string>com.abyan.XeVPx</string>
 			<key>IOClass</key>
-			<string>XeVP9</string>
+			<string>XeVPx</string>
 			<key>IOMatchCategory</key>
-			<string>XeVP9</string>
+			<string>XeVPx</string>
 			<key>IOProviderClass</key>
 			<string>IOResources</string>
 			<key>IOResourceMatch</key>

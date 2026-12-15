@@ -714,7 +714,7 @@
 				<key>BundlePath</key>
 				<string>VP9SigningAnchor.kext</string>
 				<key>Comment</key>
-				<string>AMFI anchor for HP14S VP9 Software Signing (XeAV1, XeVP9, MTLDriver)</string>
+				<string>AMFI anchor for HP14S VP9 Software Signing (XeAV1, XeVPx, MTLDriver)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -766,13 +766,13 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>XeVP9.kext</string>
+				<string>XeVPx.kext</string>
 				<key>Comment</key>
 				<string>Hardware VP9/VP8 VideoToolbox companion (Sandbox GPU bundle policy)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/XeVP9</string>
+				<string>Contents/MacOS/XeVPx</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
