@@ -26,7 +26,7 @@ Card reader support loads `RealtekCardReader.kext` (`0.9.8`) + `RealtekCardReade
 
 * Hardware: Quanta `HP TrueVision HD Camera` (`0408:536c`) on `HS03` (`8086:51ed`).
 * Issue: `USBMap.kext` (`AppleUSBHostMergeProperties`) can race with `AppleUSBXHCI::createPorts()`, dropping `HS03` across reboots when ACPI `_UPC` marks it non-connectable.
-* Fix: custom Lilu plugin `HPCamFix.kext` (`1.2.1`, SHA-256 `f40fee7d7b3995f981dc4d0a517acb64fa8d166b63ae072914c94fce5efa3a60`, standalone repo prepared at `/Users/abyan/HPCamFix`) hooks `AppleUSBXHCIPCI::createPortPropertyTable` and `getPortPropertyTable` with `kextList[0].sys = {true, false}` so it attaches even when `AppleUSBXHCIPCI` is preloaded in `BootKernelExtensions.kc`. It uses an `8086:51ed` / `HS03` fallback, restores `UsbConnectable = OSNumber(1, 8)`, and publishes `HPCamFixCPPT` / `HPCamFixGPPT` in `ioreg` (`"HPCamFixCPPT" = "restored-mapped"` verified live).
+* Fix: custom Lilu plugin `HPCamFix.kext` (`1.2.1`, SHA-256 `f40fee7d7b3995f981dc4d0a517acb64fa8d166b63ae072914c94fce5efa3a60`, [AbyanDimas/HPCamFix](https://github.com/AbyanDimas/HPCamFix)) hooks `AppleUSBXHCIPCI::createPortPropertyTable` and `getPortPropertyTable` with `kextList[0].sys = {true, false}` so it attaches even when `AppleUSBXHCIPCI` is preloaded in `BootKernelExtensions.kc`. It uses an `8086:51ed` / `HS03` fallback, restores `UsbConnectable = OSNumber(1, 8)`, and publishes `HPCamFixCPPT` / `HPCamFixGPPT` in `ioreg` (`"HPCamFixCPPT" = "restored-mapped"` verified live).
 * Boot-args: `-hpcamfixoff`, `-hpcamfixdbg`, `-hpcamfixnoeffects`.
 
 ## Battery & Sensors
