@@ -1,7 +1,7 @@
 # Graphics, VideoToolbox & Metal (Intel UHD 8086:46b3)
 
 Hardware: Intel UHD Graphics `8086:46b3` (rev `0x0c`, Alder Lake-U 64 EU), eDP `1920x1080` panel scaled `1600x900 @ 60.00Hz` + external HDMI video output, Metal 2, 1536 MB VRAM.
-Kext: custom `WhateverXe 0.9.2` (SHA-256 `4e2769b903f0c454f25b83331e06a0a5a57cdcb519180e83d26bbbba6d523652`, commit `c0102a5`) + `XeAV1.kext 1.0.0` + `XeVPx.kext 1.2.0` + `VP9SigningAnchor.kext 1.0.0` + `WhateverXe-Graphics-0.4.6.pkg`.
+Kext: custom `WhateverXe 0.9.2` (SHA-256 `7f17330284807ed354686eb639eccf5ae00e5126e872b15d6c91dd7964406bc7`) + `XeAV1.kext 1.0.0` + `XeVPx.kext 1.2.0` + `VP9SigningAnchor.kext 1.0.0` + `WhateverXe-Graphics-0.4.6.pkg`.
 
 Framebuffer properties on `PciRoot(0x0)/Pci(0x2,0x0)`:
 `framebuffer-patch-enable = 01000000`, `framebuffer-stolenmem = 0000c003`.
@@ -23,6 +23,10 @@ Active graphics boot-args:
    * **`TGLSemKick` (`-wex-nosemkick` opt-out, WEX #239):** Polls `RCS` (`0x2000`) and `BCS` (`0x22000`) for wedged `MI_SEMAPHORE_WAIT` (`RING_WAIT_SEMAPHORE` bit `0x400` stalled at unchanged `ACTHD` >= `1000 ms`) and issues Apple's `clearSemaphoreWait` register write under ForceWake instead of letting `WindowServer` lock up indefinitely.
    * **`TGLScanlineKick` (`-wex-noscanlinekick` opt-out, WEX #320):** Drains `IGHardwareCommandStreamer5::handleSoftwareContextSwitchInterrupt` inline inside `IGScheduler5::checkForProgress` when entered holding the streamer's `IOWorkLoop` gate (`commandQueueStop` deadlock avoidance).
 9. **Userspace `AppleIntelTGLGraphicsMTLDriver` Compute/Shader Stability Fixes (`Post-Install/MetalDriver/patch_mtl_compute.sh`, WEX #331):** Applies binding-table prefetch zeroing (`0x39048`: `1f` -> `00` to stop stale descriptor CAT faults / `sig=813`), `Wa_1607854226` 3D-mode `STATE_BASE_ADDRESS` + `PIPE_CONTROL` state cache invalidation (`sba3d` + `sbainval`), faulty Winograd FP16 variant bypass (`0x597fc`), and `MPSIntelOutOfOrderDispatchEnable = 0` in `Info.plist` (serial `PIPE_CONTROL` + DC flush between MPS compute walkers), re-signed alongside `@loader_path/{XeAV1Ldr,XeVPxLdr}`.
+10. **Vision / Metal Compiler Compatibility Patches (Sonoma 14.8.9, re-signed with `HP14S VP9 Software Signing`):**
+    * **`XeCompilerAdapter.bundle/Contents/MacOS/adapter.dylib` (`_xe_serialized_state` @ `0x1176`, 61B, SHA-256 `efabfeb5e9d06c553dc9d266d2077d1c49f4ccaee2e7a7845159c82554353aeb`):** Allows `ForceVISAPreRAScheduler` (`0x98`), `ForceSimdWidth` (`0x9a`, mask `0xFFC7FFFE`), and `maxTotalThreadsPerThreadgroup` (`0x9c..0x9f <= 1024`) while continuing to reject `0xd5`/`0xd6` and unknown non-zero bytes. Eliminates `1,903 -> 0` Vision/Espresso compute failures (`PersonSeg q=0/1/2`, `HandPose`, `FaceRect`) and enables `PTEffectPersonSegmentationVision` (`512×384 R8Unorm` on Intel Iris Xe).
+    * **`AppleIntelTGLGraphicsMTLDriver` (`MPSIntelPlugin_initCNNConvolution_FC` @ `0x3da1b`, 14B, SHA-256 `9487f3ff5013abdb21578807123502186592684110018156e16cb4fb8898de86`):** Sets `kernelInfo.pso = NULL` and returns `1` so MPS falls back cleanly to standard kernels instead of failing AIR validation on `air.media.block.read.ushort8/uint8`. Reduces remaining `PTEffect` Metal source failures `38 -> 0` (`0/859`, `0/859`, `0/857`; `0` `Compiler failed to build request` logs).
+    * **Note on native Photo Booth / FaceTime effects:** Apple's native `Portrait`, `Studio Light`, and `Reactions` (`PTEffect`) remain inactive on Intel Sonoma because `AppleDepth.framework/Versions/A/Resources/MLModels/CVM-H{13,14,15}/` ships only precompiled Apple Silicon ANE `.hwx` binaries (no CPU/GPU `.weights`), causing `ADMonocularV2Pipeline` to return `nil` (`PTEffect._delegate = nil`). Separately, `PTVFXRenderEffect` requires `MTLStorageModePrivate` (not `Managed`) for its `8` `16×16` `Depth32Float_Stencil8` textures on Intel Metal.
 
 ## Required Workaround (-nodisplaysleepDC6 dc6config=0)
 

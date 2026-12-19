@@ -5,11 +5,11 @@ Hardware from Linux SOF/HDA capture (`ACPI-Linux-Dumps/Linux-Dumps/`):
 * Codec: Realtek ALC236 (`0x10EC0236`): speakers `0x14`, headphones `0x21`, combo mic `0x19`
 * Internal Mic: 2-channel DMIC defined in ACPI NHLT (`nhlt.dat`, `sof-dmesg.txt`)
 
-## Analog Audio (AppleALC 1.9.8)
+## Analog Audio (AppleALC 1.9.9)
 
 Configured in `DeviceProperties -> Add`:
 ```text
-PciRoot(0x0)/Pci(0x1f,0x3) -> layout-id = <0d000000> (13)
+PciRoot(0x0)/Pci(0x1f,0x3) -> layout-id = <62000000> (98)
 ```
 Internal speakers, headphone jack switching, and combo jack mic all work out of the box.
 
@@ -20,7 +20,7 @@ Alder Lake internal DMICs go through the Intel audio DSP (`NHLT`) rather than Re
 Built from fork [AbyanDimas/TGLDmic-Enhanced](https://github.com/AbyanDimas/TGLDmic-Enhanced/releases/tag/v1.0.0-hp14s) (upstream `rodrigosalesf/TGLDmic-Enhanced`):
 * `kext/TGLDmic/EnhancedChecks.hpp`: added HP `0x8a1f103cu` (`103c:8a1f`) alongside `0x16161025u` in `Enhanced::adlBootCandidate()`
 * `hal/TGLDmicDriver.cpp`: bumped `kSafetyOffset` from 256 to 512 frames, adjusted gain range (`-12` to `+18 dB`, default `+10 dB`), and added drop counter logging
-* Built `TGLDmic.kext` SHA-256: `fe244a1bc766324f5de0ab9b105d0c3ffd309ed3f9a7e4d2d543c6dbc144c5f1` (`CFBundleVersion 0.5.2`), paired with boot-arg `-tgldmicadlsvc`
+* Built `TGLDmic.kext` SHA-256: `ea59ac8a69072fb5396d2bac8e0cadab76adf45f6c21b3d00ee82a62f43be50a` (`CFBundleVersion 0.5.4`), paired with boot-arg `-tgldmicadlsvc`
 
 Result: `Internal Microphone (TGLDmic)` shows up as a 2ch 48 kHz built-in default input device.
 

@@ -1,7 +1,7 @@
 # Networking & Bluetooth (RTL8822CE)
 
-Wi-Fi (PCIe 01:00.0, 10ec:c822, subsys 103c:85f7) runs on a custom build of [AirPort_RTW88 2.0.0](https://github.com/AbyanDimas/Realtek-AirPort-Family/releases/tag/v2.0.0-hp14s) (SHA-256 `0c3a49e03a5d5fe8625d0245f4ba127ab84e227dd7bebc38d49c66ab16c4233f`).
-USB Bluetooth (0bda:b00c on HS10) uses RealtekBluetoothFirmware 1.0.0 + BlueToolFixup 2.7.2.
+Wi-Fi (PCIe 01:00.0, 10ec:c822, subsys 103c:85f7) runs on a custom build of [AirPort_RTW88 2.0.0](https://github.com/AbyanDimas/Realtek-AirPort-Family/releases/tag/v2.0.0-hp14s) (SHA-256 `0084245aac8cb2ff45b7f2de9714a75f9beb34dc7dc88dfcac201dd022da162a`).
+USB Bluetooth (0bda:b00c on HS10) uses RealtekBluetoothFirmware 1.0.0 + custom-patched BlueToolFixup 2.7.2 (SHA-256 `27bc63299a764081f9228889fd570bacb214ce8abf5ed5ae92c654bb0a15cb3f`).
 
 `RealtekRTL8822C.kext` (0.0.6) stays in EFI/OC/Kexts disabled (`Enabled = False`) only as an offline fallback from v1/v2.
 
@@ -32,4 +32,5 @@ Note for dual-band routers sharing a single SSID on 2.4 GHz and 5 GHz: macOS aut
 
 ## Bluetooth (0bda:b00c) Status
 
-Linux (`bt-dmesg.txt`) loads `rtl_bt/rtl8822cu_fw.bin` cleanly. In macOS, HS10 is mapped via USBMap.kext with `-btlfxboardid -btlfxallowanyaddr` and standard NVRAM Bluetooth keys. Firmware loads at boot, but RF scan/pairing on `0bda:b00c` in macOS is not reliable; use an external USB Bluetooth dongle if needed.
+Linux (`bt-dmesg.txt`) loads `rtl_bt/rtl8822cu_fw.bin` cleanly. In macOS, HS10 is mapped via USBMap.kext with `-btlfxboardid -btlfxallowanyaddr`, `bluetoothExternalDongleFailed` in NVRAM Delete, and standard NVRAM Bluetooth keys.
+* Custom `BlueToolFixup 2.7.2` clamps the drain-voice `fAudioBytesOutstanding (+0xea)` underflow during SCO/HFP headset mic streaming (`CVSD 8000 Hz`, `ge_buf: 36,928 -> 0`, `Input Decode 0B: 10,575 -> 11` out of `21,069` packets on `realme Buds Air8`), keeping internal `TGLDmic` untouched.
