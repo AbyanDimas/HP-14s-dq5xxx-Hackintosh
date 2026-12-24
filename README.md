@@ -15,6 +15,7 @@ Personal OpenCore 1.0.8 EFI and notes for HP Laptop 14s-dq5xxx (Board 8A1F, BIOS
 * Post-install packages and scripts: [Post-Install/README.md](Post-Install/README.md)
 * Raw ACPI and Linux dumps: [ACPI-Linux-Dumps/](ACPI-Linux-Dumps)
 * Technical notes in docs/:
+  * [Session Handoff & Verified Baseline (v4.4.0)](docs/handoff.md)
   * [Networking & Bluetooth (RTL8822CE)](docs/networking.md)
   * [Graphics, VideoToolbox & Metal (WhateverXe)](docs/graphics.md)
   * [Audio & Internal Mic (ALC236 + TGLDmic)](docs/audio-mic.md)

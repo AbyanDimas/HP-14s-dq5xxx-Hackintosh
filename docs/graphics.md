@@ -1,59 +1,83 @@
-# Graphics, VideoToolbox & Metal (Intel UHD 8086:46b3)
+# Graphics, VideoToolbox, DRM and Metal (Intel UHD 8086:46b3)
 
-Hardware: Intel UHD Graphics `8086:46b3` (rev `0x0c`, Alder Lake-U 64 EU), eDP `1920x1080` panel scaled `1600x900 @ 60.00Hz` + external HDMI video output, Metal 2, 1536 MB VRAM.
-Kext: custom `WhateverXe 0.9.2` (SHA-256 `7f17330284807ed354686eb639eccf5ae00e5126e872b15d6c91dd7964406bc7`) + `XeAV1.kext 1.0.0` + `XeVPx.kext 1.2.0` + `VP9SigningAnchor.kext 1.0.0` + `WhateverXe-Graphics-0.4.6.pkg`.
+Hardware: Intel UHD Graphics 8086:46b3 (rev 0x0c, Alder Lake-U 64 EU), internal AUO eDP 1920x1080 panel scaled 1600x900 @ 60.00 Hz + external HDMI video output, Metal 2, 1536 MB VRAM.
 
-Framebuffer properties on `PciRoot(0x0)/Pci(0x2,0x0)`:
-`framebuffer-patch-enable = 01000000`, `framebuffer-stolenmem = 0000c003`.
+Current production stack on v4.4.0 (macOS Sonoma 14.8.9 / 23J631):
+- [WhateverXe 0.9.2-hp14s.2](https://github.com/AbyanDimas/WhateverXe/releases/tag/v0.9.2-hp14s.2) (SHA-256 388f3c633e714e8c4bf72389187e10aef1538f8bf58a40ae0ee61e98d600ddc1)
+- AppleIntelTGLCompat 0.8.1 (bundled with WhateverXe)
+- [XeDRMFix 1.1.2](https://github.com/AbyanDimas/XeDRMFix/releases/tag/v1.1.2) (PageGuard 1.1.2-apfs1, SHA-256 1a3b806f468f1109b487a8b140d3dad5a40fcf48b2eaea6c0ac00bddc54a7a85)
+- [XeAV1 1.0.5](https://github.com/AbyanDimas/XeAV1/releases/tag/v1.0.5) (SHA-256 b295135cecebbcffb175e2e24576d0997c6951ec656185a0a24d72e2bae2f4b5)
+- [XeVPx 1.2.2](https://github.com/AbyanDimas/XeVPx/releases/tag/v1.2.2) (SHA-256 683c1d5e8bb47febbbe89c9fff521b1c2aaed347bca256e8720629dd571265a9)
+- VP9SigningAnchor 1.0.0 (trusts HP14S VP9 Software Signing alongside b00t0x via AMFIAnchor 0.1.2)
+- Userspace payload: WhateverXe-Graphics-0.4.6.pkg in /Library/Extensions and /Library/GPUBundles (installed XeAV1.bundle and XeVPx.bundle remain 1.0.0 and passed 100.00% 4K/FG/10-bit tests; upgrading to signed 1.0.5/1.2.2 bundles is optional)
+
+Framebuffer properties on PciRoot(0x0)/Pci(0x2,0x0):
+framebuffer-patch-enable = 01000000, framebuffer-stolenmem = 0000c003.
 
 Active graphics boot-args:
-`-allow3d -disablegfxfirmware -igfxdvmt -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells`
+-allow3d -disablegfxfirmware -igfxdvmt -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -wex-d13-dither
 
-## Patches in WhateverXe 0.9.2 & Userspace Metal Driver
+Note: keep -nodisplaysleepDC6 dc6config=0. Without DMC handling on Alder Lake DC6 transitions, enabling DC6 causes EL-null kernel panics during display power changes or sleep. -noDC9 and -wex-noccs are not needed with -wex-d13-sleep-wells active (removing -wex-noccs keeps EnableMultiContext = 1 and prevents RCS darkwake exit hangs).
 
-1. **CSB12-intake no-op fix (`kern_xe.cpp`):** Hardware CSB entries can report a non-zero same-context completion (`away == to && !away.idle() && !newQueue && detail == 0 && raw != 0`), which stock validation treated as fatal (`CSB12-intake error=4`). This patch consumes that case cleanly without panicking.
-2. **TGLCodechalPitchFix (`kern_xe.cpp`, #235):** `AppleIntelTGLGraphicsVADriver` double-applies `SurfacePitch` in `DW2[20:3]` before `IGAccelVideoContext::patch_codechal_command_buffer` (`0x77a6e`), causing H.264 sharescreen corruption, bitrate overshoot, and `.gpuRestart`. `installTGLCodechalPitchFix` masks `entry[2] &= 0xFFE00007U` beforehand.
-3. **TGLContextTeardownBarrier (`kern_tgl_context_teardown.hpp`, #62):** Waits for in-flight post-sync writes before `IGHardwareContext::free` (`0x7C5D8`) and `IGAccelTask::free` (`0x7D4A`) release GPU memory, avoiding WebRTC video teardown `.gpuRestart` loops (Chrome, Meet, Discord).
-4. **Display13 S0ix sleep wells (`kern_display13_sleep_wells.hpp`, #299):** Enabled via `-wex-d13-sleep-wells` for clean wake/CSB recovery across Deep Idle (`coolchenK` branch ports).
-5. **External HDMI Video Fix — Display13 DBuf/WM/MBUS (#297) & HDMI 8bpc EDID (#268):** Fixes severe external HDMI hotplug glitching/corruption on Alder Lake Display13 (`kern_display13_dbuf.hpp`, `kern_display13_wm.hpp`, `kern_display13_fb_memory.hpp`, `kern_hdmi_edid.hpp`, `kern_display13_power.hpp`), aligning DBuf/watermark/MBUS allocation and clamping HDMI EDID pixel formats cleanly to 8bpc.
-6. **Standalone Hardware VP9 & VP8 Decode ([AbyanDimas/XeVPx](https://github.com/AbyanDimas/XeVPx) `v1.2.0`):** Registers `'vp09'` (VP9 Profile 0 8-bit & Profile 2 10-bit via Gen12 HCP VDBOX) and `'vp08'` (VP8 8-bit via Gen12 MFX VDBOX) directly via `VTRegisterVideoDecoderWithInfo` (`XeVPx.bundle` + `XeVPxLdr` chained cleanly on `AppleIntelTGLGraphicsMTLDriver.bundle` alongside `XeAV1Ldr`), keeping `AppleIntelTGLGraphicsVADriver.bundle` pristine Apple-signed and removing the legacy `-wex-vp9` / `desvio.py` / `G15VP9.conf` detour. `VP9SigningAnchor.kext` (`com.hp14s.VP9SigningAnchor`) continues anchoring `HP14S VP9 Software Signing` alongside `b00t0x`.
-7. **Native `EnableMultiContext = 1` (`-wex-noccs` removed):** Keeping `-wex-noccs` forced compute shaders (such as `mediaanalysisd` `GPGPU_WALKER`) onto `RCS` (`PRB0`) instead of `CCS`. When entering `darkwakelinger` from a Discord video call followed by a `NotificationCenter` `DisplayWake`, `RCS` hung (`INSTDONE_1 = 0xffdfffff`, `Darkwake Exit Failure`). Removing `-wex-noccs` keeps `EnableMultiContext = 1` and eliminates the sleep/wake blackscreen.
-8. **Host-Scheduler & VDBOX Hang Prevention (`kern_tgl_hangfix.hpp`, `v0.9.1` -> enabled on Display13 in `v0.9.2`):**
-   * **`Wa_14011060649` (`-wex-noiecp` opt-out):** Sets `VDBOX_CGCTL3F10` (`0x1C3F10`) bit 22 (`IECPUNIT_CLKGATE_DIS`) on `VCS0` under dedicated ForceWake bit 7 to avoid Gen12 VDBOX clock-gating hangs.
-   * **`TGLSemKick` (`-wex-nosemkick` opt-out, WEX #239):** Polls `RCS` (`0x2000`) and `BCS` (`0x22000`) for wedged `MI_SEMAPHORE_WAIT` (`RING_WAIT_SEMAPHORE` bit `0x400` stalled at unchanged `ACTHD` >= `1000 ms`) and issues Apple's `clearSemaphoreWait` register write under ForceWake instead of letting `WindowServer` lock up indefinitely.
-   * **`TGLScanlineKick` (`-wex-noscanlinekick` opt-out, WEX #320):** Drains `IGHardwareCommandStreamer5::handleSoftwareContextSwitchInterrupt` inline inside `IGScheduler5::checkForProgress` when entered holding the streamer's `IOWorkLoop` gate (`commandQueueStop` deadlock avoidance).
-9. **Userspace `AppleIntelTGLGraphicsMTLDriver` Compute/Shader Stability Fixes (`Post-Install/MetalDriver/patch_mtl_compute.sh`, WEX #331):** Applies binding-table prefetch zeroing (`0x39048`: `1f` -> `00` to stop stale descriptor CAT faults / `sig=813`), `Wa_1607854226` 3D-mode `STATE_BASE_ADDRESS` + `PIPE_CONTROL` state cache invalidation (`sba3d` + `sbainval`), faulty Winograd FP16 variant bypass (`0x597fc`), and `MPSIntelOutOfOrderDispatchEnable = 0` in `Info.plist` (serial `PIPE_CONTROL` + DC flush between MPS compute walkers), re-signed alongside `@loader_path/{XeAV1Ldr,XeVPxLdr}`.
-10. **Vision / Metal Compiler Compatibility Patches (Sonoma 14.8.9, re-signed with `HP14S VP9 Software Signing`):**
-    * **`XeCompilerAdapter.bundle/Contents/MacOS/adapter.dylib` (`_xe_serialized_state` @ `0x1176`, 61B, SHA-256 `efabfeb5e9d06c553dc9d266d2077d1c49f4ccaee2e7a7845159c82554353aeb`):** Allows `ForceVISAPreRAScheduler` (`0x98`), `ForceSimdWidth` (`0x9a`, mask `0xFFC7FFFE`), and `maxTotalThreadsPerThreadgroup` (`0x9c..0x9f <= 1024`) while continuing to reject `0xd5`/`0xd6` and unknown non-zero bytes. Eliminates `1,903 -> 0` Vision/Espresso compute failures (`PersonSeg q=0/1/2`, `HandPose`, `FaceRect`) and enables `PTEffectPersonSegmentationVision` (`512×384 R8Unorm` on Intel Iris Xe).
-    * **`AppleIntelTGLGraphicsMTLDriver` (`MPSIntelPlugin_initCNNConvolution_FC` @ `0x3da1b`, 14B, SHA-256 `9487f3ff5013abdb21578807123502186592684110018156e16cb4fb8898de86`):** Sets `kernelInfo.pso = NULL` and returns `1` so MPS falls back cleanly to standard kernels instead of failing AIR validation on `air.media.block.read.ushort8/uint8`. Reduces remaining `PTEffect` Metal source failures `38 -> 0` (`0/859`, `0/859`, `0/857`; `0` `Compiler failed to build request` logs).
-    * **Note on native Photo Booth / FaceTime effects:** Apple's native `Portrait`, `Studio Light`, and `Reactions` (`PTEffect`) remain inactive on Intel Sonoma because `AppleDepth.framework/Versions/A/Resources/MLModels/CVM-H{13,14,15}/` ships only precompiled Apple Silicon ANE `.hwx` binaries (no CPU/GPU `.weights`), causing `ADMonocularV2Pipeline` to return `nil` (`PTEffect._delegate = nil`). Separately, `PTVFXRenderEffect` requires `MTLStorageModePrivate` (not `Managed`) for its `8` `16×16` `Depth32Float_Stencil8` textures on Intel Metal.
+## WhateverXe 0.9.2-hp14s.2 patches
 
-## Required Workaround (-nodisplaysleepDC6 dc6config=0)
+1. CSB12-intake no-op fix (kern_xe.cpp): consumes non-zero same-context CSB completion entries without panicking.
+2. TGLCodechalPitchFix (#235): masks entry[2] &= 0xFFE00007U before patch_codechal_command_buffer to fix H.264 sharescreen corruption and .gpuRestart.
+3. TGLContextTeardownBarrier (#62): waits for post-sync writes before context/task free to prevent WebRTC teardown restart loops.
+4. Display13 S0ix sleep wells (#299, -wex-d13-sleep-wells): clean wake and CSB recovery across Deep Idle.
+5. External HDMI DBuf/WM/MBUS (#297) and 8bpc EDID (#268): glitch-free HDMI video hotplug.
+6. TGLHangFix (kern_tgl_hangfix.hpp): Wa_14011060649 (IECPUNIT clock-gate disable under ForceWake bit 7, opt-out -wex-noiecp), TGLSemKick (clears wedged MI_SEMAPHORE_WAIT on RCS/BCS, opt-out -wex-nosemkick), and TGLScanlineKick (opt-out -wex-noscanlinekick). Updated in hp14s.2 to use atomic telemetry counters, safe forcewake release when GPU enters D3, and sleep-transition abort inside wrapCheckForProgress.
+7. Display13 spatial dither (kern_display13_dither.hpp, -wex-d13-dither): read-only telemetry by default; sets PIPE_MISC_A bit 0x10 (type 00b) on active Combo DDI A/B 6 bpc eDP panel. Verified live as curPipeMisc=0x1800050 (bit 0x10 = 1).
+8. Display13 BLSmoother: 125 Hz quadratic ease-out backlight ramp (snap on boot/wake/zero, opt-out -wex-no-bls).
+9. Userspace MetalDriver fixes (Post-Install/MetalDriver/patch_mtl_compute.sh, XeCompilerAdapter adapter.dylib, MPSIntelPlugin_initCNNConvolution_FC): eliminates CAT faults (sig=813), 1,903 -> 0 Vision/Espresso failures, and 38 -> 0 PTEffect Metal failures. Native Photo Booth / FaceTime effects remain inactive on Intel Sonoma because AppleDepth ships ANE-only .hwx models (no CPU/GPU weights).
 
-Keep `-nodisplaysleepDC6 dc6config=0` in `boot-args`. Without DMC firmware on Alder Lake, letting display DC6 engage triggers an `EL-null` kernel panic during display power transitions or sleep. `-noDC9` is no longer needed with `-wex-d13-sleep-wells` active.
+## XeDRMFix 1.1.2 (APFS PageGuard)
 
-## Codec Support & Known Issues
+Root cause of the 2026-12-24 00:57 WindowServer SIGBUS crash during logout:
+- dyld_shared_cache_x86_64h (SkyLight 0x5ca4adf: 0x74 -> 0xEB) and .02 (AppleGVA 0x36179a: ke1 -> keX) both carry UF_COMPRESSED (0x80020).
+- On chunk [0x5ca4000, 0x5ca8000) (16 KiB), hashing with live byte 0xEB produced 18fe4a922f7086706ac4068ae8404d8f33af97b5f635c06c849e2af805b01b32 (matching the APFS mismatch log); restoring 0x74 produced 6511a40c1fc7c5707eeabb158fa555c4372465acd55a002f5a5cc17153c6b2b5 (matching expected hash).
+- Fix: PageGuard 1.1.2-apfs1 pre-evicts tracked neighbour pages in _vnode_pagein (64 KiB window, per-thread ActiveThreadSet anti-recursion) and restores original bytes before _cs_validate_page / _cs_validate_range revalidation. Escape hatches: -xedrmfixoff, -xedrmnoevict, -xedrmnorevalidate.
+- Offsets are pinned specifically to Sonoma 14.8.9 (23J631).
 
-* H.264 & HEVC: hardware encode (H.264) and decode (H.264/HEVC) work via pristine `AppleIntelTGLGraphicsVADriver`
-* VP9 (`'vp09'`): hardware decode (Profile 0 8-bit & Profile 2 10-bit `P010`) enabled via standalone [AbyanDimas/XeVPx](https://github.com/AbyanDimas/XeVPx) (`XeVPx.kext` + `XeVPx.bundle` + `XeVPxLdr`, `XeVPx-v1.2.0-macOS.pkg`) using Gen12 HCP VDBOX (`IGAccelVideoContextMedia` `0x101`)
-* VP8 (`'vp08'`): hardware decode (8-bit `'420v'`) enabled via standalone [AbyanDimas/XeVPx](https://github.com/AbyanDimas/XeVPx) (`v1.2.0`) using Gen12 MFX VDBOX (`IGAccelVideoContextMedia` `0x101`)
-* AV1 (`'av01'`): hardware decode enabled via [AbyanDimas/XeAV1](https://github.com/AbyanDimas/XeAV1) (`XeAV1.kext` + `XeAV1.bundle` + `XeAV1Ldr` installed by `XeAV1-v1.0.3-macOS.pkg`) using Gen12 AVP VDBOX (`IGAccelVideoContextMedia` `0x101`)
-* External HDMI Video: works cleanly on hotplug without glitching
-* External HDMI Audio: currently disabled/reverted to draft (`-wex-hdmi-audio` removed) to preserve internal ALC236 audio stability; see [docs/drafts/hdmi-audio.md](drafts/hdmi-audio.md)
-* `MTLCompilerService` sandbox denies on `/Library/GPUBundles/XeCompilerAdapter.bundle` in syslog are harmless
+50-cycle live refault stress test (SkyLight 30 cycles + AppleGVA .02 20 cycles):
+```text
+XeDRMFixEvictions: 2 -> 52  XeDRMFixEvictionErrors=0  XeDRMFixRevalidationFailures=0
+SkyLight 0x5ca4adf = 0xeb (intact)  AppleGVA .02 0x36179a = 0x58 (intact)
+XeDRMFixKE1Hits: 1 -> 22  XeDRMFixWSYUVHits: 1 -> 31
+WindowServer PID 165 intact; 0 hash_mismatch; 0 decmpfs error 94; 0 SIGBUS
+```
 
-## Expected `ioreg` Verification
+## XeAV1 1.0.5 and XeVPx 1.2.2
 
-Expected `ioreg` properties after boot (`ioreg -lw0 | grep -E "TGL|WEX|EnableMultiContext|XeAV1|XeVPx|LoadedAnchors"`):
-* `TGLVDEncReady = Yes`
-* `TGLCodechalPitchFixReady = Yes`
-* `TGLContextTeardownBarrierReady = Yes`
-* `TGLCSB12Routed = Yes`
-* `WEXDisplay13SleepWellsReady = Yes`
-* `EnableMultiContext = 1`
-* `XeAV1Supported = Yes`
-* `XeVPxSupported = Yes`
-* `TGLWa14011060649Ready = Yes`
-* `TGLSemKickReady = Yes`
-* `WEXScanlineKickReady = Yes`
-* `LoadedAnchors` includes both `"b00t0x"` and `"hp14s-vp9"`
+- XeAV1 1.0.5: registers 'av01' on Gen12 AVP VDBOX (IGAccelVideoContextMedia 0x101). Adds AV1 color/HDR10 (CLL/MDCV conversion to CTA-861.3 / CoreVideo), chroma location, and CleanAperture propagation; resets stale HDR state on resetDpb() and HDR-to-SDR transitions; adds OutputPoolRequestedMinimumBufferCount ([0, 64]); adds bounds/null guards and one-shot HW recovery after sleep/wake.
+- XeVPx 1.2.2: registers 'vp09' (Gen12 HCP) and 'vp08' (Gen12 MFX). Adds cached fallback CVPixelBufferPool (avoids per-frame IOSurface churn on YouTube resolution/10-bit switches), vpcC v1 CICP color parsing, VP8 BT.601 color tags, OutputPoolRequestedMinimumBufferCount ([0, 64]), bounds/null guards, one-shot HW recovery, and atomic VideoToolbox loader filtering.
+- Minor cosmetic note: ioreg VersionInfo strings on XeAV1/XeVPx still show compile-time REL-101/REL-120; kextstat reports the actual bundle versions 1.0.5 and 1.2.2.
+
+## Deep GPU, Metal, OpenGL and VideoToolbox stress test (2026-12-24 13:02-13:06)
+
+```text
+Metal 2 2-queue compute (4M x 64 rounds x 20 iters): 249.5 ms, statusErr=0, cpuBad=0, diffAB=0
+Metal 2 4K 3840x2160 RGBA8 ping-pong x60:            233.7 ms, statusErr=0, alphaBad=0, nonzero=8294400
+IOSurface 1080p/4K churn x120:                        66.2 ms, fail=0
+OpenGL 4.1 Core 60x 1080p FBO + 4-quadrant readback: 252.8 ms, bad=0, glErr=0x0
+H264_1080p_3x (180/180):    encHW=1 decHW=1 decErr=0 pixBad=0 mtlErr=0 DEC 9.35/18.04ms
+H264_4K_2x (60/60):         encHW=1 decHW=1 decErr=0 pixBad=0 mtlErr=0 DEC 27.76/46.07ms
+HEVC_1080p_2x (120/120):    decHW=1         decErr=0 pixBad=0 mtlErr=0 DEC 11.66/20.92ms
+HEVC_4K_2x (60/60):         decHW=1         decErr=0 pixBad=0 mtlErr=0 DEC 32.40/56.73ms
+H264_1080p+MTL_CONC (90/90):encHW=1 decHW=1 decErr=0 pixBad=0 mtlErr=0 DEC 10.91/16.64ms
+AV1 test_vt_av1: Case1-KF/PF/ShowExisting, Case2-2x2Tile, Case3-10bit (0x8000) -> 100% bit-exact
+AV1 test_4k_100: 1088-2x2, ABR-4K-2x2, ABR-4K-4x2 8-tile, 4K-2176-FG, 4K-2176-10b -> 100.00% bit-exact
+VP9/VP8 test_vt_vpx: vp09 & vp08 VTIsHardwareDecodeSupported=1, UsingHardwareAcceleratedVideoDecoder=1
+Post-stress: IntelAccelerator recoveryCount=0, gartUsedBytes=127 MB / 7.51 GB, 0 GPU Hang/Restart
+```
+
+Honest gap: full VP9/VP8 bitstream pixel verification has not been run yet in this session (ffmpeg/vpxenc were not installed on target; only HW decoder session registration was verified).
+
+## Expected ioreg checks after boot
+
+- TGLHangFixGate = Yes
+- WEXDisplay13DitherEnabled = Yes, WEXDisplay13DitherLive shows curPipeMisc 0x1800050 (bit 0x10 = 1)
+- XeDRMFixVersion = 1.1.2, XeDRMFixPageGuardActive = Yes, XeDRMFixEvictionErrors = 0, XeDRMFixRevalidationFailures = 0
+- XeAV1Supported = Yes, XeVPxSupported = Yes
+- LoadedAnchors includes both b00t0x and hp14s-vp9
+- WindowServer stays stable across logout/sleep/memory pressure with zero hash_mismatch or decmpfs error 94
