@@ -1,7 +1,7 @@
 # Open Items and Known Issues (as of v4.4.0)
 
 Completed items from earlier roadmaps (now live on internal EFI disk0s1):
-- EC fan metadata and secondary thermal sensor: solved via HP14SSMC 1.1.3 (F0ID/F0Md/F0Mn/F0Mx/F0Tg, TA0P, TS0P, WMI telemetry).
+- EC fan metadata and secondary thermal sensor: fixed via HP14SSMC 1.1.3 (F0ID/F0Md/F0Mn/F0Mx/F0Tg, TA0P, TS0P, WMI keys).
 - Standalone VP9/VP8 and AV1 hardware VideoToolbox decode: solved via XeVPx 1.2.2 and XeAV1 1.0.5.
 - APFS decmpfs error 94 / SIGBUS crashes: solved via PageGuard in BlueToolFixup 2.7.3-apfs1, XeDRMFix 1.1.2, and HPCamFix 1.2.2.
 - Lilu 4096 B trampoline exhaustion blocking AppleALC: solved via Lilu 1.7.3 (16384 B).

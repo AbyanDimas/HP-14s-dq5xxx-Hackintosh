@@ -88,7 +88,7 @@ OpenCore settings: Misc.Boot.ShowPicker = False, Misc.Debug Target/AppleDebug/Ap
 13. Finder/Preview/WindowServer GPU stalls (2026-12-29): AppleIntelTGLGraphicsVADriver 16.0.32 leaked IGAccelSharedUserClient across 4 wrapper destructors plus HEVC surface dec+0x5250 (reaching 1,016/1,024 IntelAccelerator children). Fixed via VALeakFix (system count 170 -> 41, zero stalls/0xE00002C7/fence timeouts).
 14. VP8 250/250 corrupt frames & pitch align (2026-12-25): fixed via XeVPx KfYModeProb/KfUVModeProb + 128-byte pitch alignment and XeAV1 shift UB fix + 128-byte pitch alignment + IOObjectRelease lifetime fix.
 
-## 5. Redacted live snapshot (internal EFI boot 2026-12-24 13:19 -> post-sleep 13:26)
+## 5. Sample boot log (2026-12-24 13:19 -> post-sleep 13:26)
 
 ```text
 macOS 14.8.9 (23J631), 37 3rd-party kexts loaded, DebugEnhancer NOT loaded, disk0s1 Mounted: No
@@ -102,7 +102,7 @@ AirPortRTW 1.3.1b5-hp14s.8: status=active, REGD_ALPHA2=ID, CHAN_WIDTH_MHZ=20,
   TX_STALL_RING/SCAN/AWDL=0, RX_ALLOC_DROPS=0, DMA_RX_SYNC_DROPS=0,
   awdl_hops_disabled=1, awdl_hops_blocked=11189, awdl_hops_performed=1, wake_generation=1
 
-Bluetooth (post-sleep, earbuds connected HFP/AVRCP/A2DP/GATT/ACL, MAC redacted):
+Bluetooth (post-sleep, earbuds connected HFP/AVRCP/A2DP/GATT/ACL):
   State=On, THIRD_PARTY_DONGLE, v55650 c11110, RandomAddrValid=Yes, RandomAddrSet=1,
   Resets=3, CancelFix=Yes, DisconnCount=0, BlueToolFixup Evictions=4, EvictionErrors=0
 

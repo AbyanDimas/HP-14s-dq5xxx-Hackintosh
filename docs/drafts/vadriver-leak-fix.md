@@ -4,7 +4,7 @@ Date: 2026-12-29
 Target: HP Laptop 14s-dq5xxx (Intel Core i3-1215U, Intel UHD 8086:46b3 rev 0x0c, macOS Sonoma 14.8.9 / 23J631)
 Scope: userspace /Library/GPUBundles/AppleIntelTGLGraphicsVADriver.bundle only (EFI disk0s1 untouched, Mounted: No, no reboot).
 Source companion: docs/drafts/VALeakFix.c
-Status: installed and verified on target; committed in dev branch for reference.
+Status: installed and tested on HP 14s.
 
 ## 1. Symptoms and root-cause cascade
 
@@ -219,7 +219,7 @@ Findings:
 ## 6. Open items and limitations
 
 1. XeAV1 and XeVPx cold-start before Metal loads: in a fresh non-Metal process, AV1 attempt 0 returns -12906 before succeeding on attempt 1 (calling MTLCopyAllDevices() first yields status=0 on attempt 0). For VP9 and VP8, all 3 attempts returned -12906 until MTLDriver loaded XeVPxLdr in that process. GUI apps (Chrome, Preview, QuickLook) load Metal first so this only affects cold CLI callers.
-2. Note on non-interactive Metal CLI tools: MTLCreateSystemDefaultDevice() returns nil in non-interactive SSH shells on Sonoma 14.8.9 (MTLCopyAllDevices() returns the 1 Intel GPU cleanly).
+2. Non-interactive Metal CLI note: MTLCreateSystemDefaultDevice() returns nil over non-interactive SSH on Sonoma 14.8.9 (MTLCopyAllDevices() returns the Intel GPU).
 3. VP9 full frame pixel decode: VP9_p0_0f_x30 verified HW session creation and 0 leaks (hw=1, +0), not full decoded VP9 bitstream output here.
 4. cap[15] (0x80/0x2, AVD Error: ME not loaded): returns cs=7 with leaked_uc=1 (0 heap leaks). Not hit during normal H.264/HEVC/AV1/VP9/MPEG2/MPEG4/VC1 playback; 8 occurrences of "ME not loaded" appeared in the boot log scan (likely from our cap[15] audit runs and/or log-predicate echoes, not individually filtered).
 5. cap[20] (0x1/0x400): returned cs=0 np=0 in the synthetic harness, so its cleanup path was verified for non-crash/no-mismatch rather than with a live allocated slot.

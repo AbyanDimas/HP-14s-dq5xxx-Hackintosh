@@ -26,8 +26,8 @@ Note: keep -nodisplaysleepDC6 dc6config=0. Without DMC handling on Alder Lake DC
 3. TGLContextTeardownBarrier (#62): waits for post-sync writes before context/task free to prevent WebRTC teardown restart loops.
 4. Display13 S0ix sleep wells (#299, -wex-d13-sleep-wells): clean wake and CSB recovery across Deep Idle.
 5. External HDMI DBuf/WM/MBUS (#297) and 8bpc EDID (#268): glitch-free HDMI video hotplug.
-6. TGLHangFix (kern_tgl_hangfix.hpp): Wa_14011060649 (IECPUNIT clock-gate disable under ForceWake bit 7, opt-out -wex-noiecp), TGLSemKick (clears wedged MI_SEMAPHORE_WAIT on RCS/BCS, opt-out -wex-nosemkick), and TGLScanlineKick (opt-out -wex-noscanlinekick). Updated in hp14s.2 to use atomic telemetry counters, safe forcewake release when GPU enters D3, and sleep-transition abort inside wrapCheckForProgress.
-7. Display13 spatial dither (kern_display13_dither.hpp, -wex-d13-dither): read-only telemetry by default; sets PIPE_MISC_A bit 0x10 (type 00b) on active Combo DDI A/B 6 bpc eDP panel. Verified live as curPipeMisc=0x1800050 (bit 0x10 = 1).
+6. TGLHangFix (kern_tgl_hangfix.hpp): Wa_14011060649 (IECPUNIT clock-gate disable under ForceWake bit 7, opt-out -wex-noiecp), TGLSemKick (clears wedged MI_SEMAPHORE_WAIT on RCS/BCS, opt-out -wex-nosemkick), and TGLScanlineKick (opt-out -wex-noscanlinekick). Updated in hp14s.2 with atomic counters, safe forcewake release when GPU enters D3, and sleep-transition abort inside wrapCheckForProgress.
+7. Display13 spatial dither (kern_display13_dither.hpp, -wex-d13-dither): read-only stats by default; sets PIPE_MISC_A bit 0x10 (type 00b) on active Combo DDI A/B 6 bpc eDP panel. Seen live as curPipeMisc=0x1800050 (bit 0x10 = 1).
 8. Display13 BLSmoother: 125 Hz quadratic ease-out backlight ramp (snap on boot/wake/zero, opt-out -wex-no-bls).
 9. Userspace MetalDriver fixes (Post-Install/MetalDriver/patch_mtl_compute.sh, XeCompilerAdapter adapter.dylib, MPSIntelPlugin_initCNNConvolution_FC): eliminates CAT faults (sig=813), 1,903 -> 0 Vision/Espresso failures, and 38 -> 0 PTEffect Metal failures. Native Photo Booth / FaceTime effects remain inactive on Intel Sonoma because AppleDepth ships ANE-only .hwx models (no CPU/GPU weights).
 
@@ -36,7 +36,7 @@ Note: keep -nodisplaysleepDC6 dc6config=0. Without DMC handling on Alder Lake DC
 Root cause of the 2026-12-24 00:57 WindowServer SIGBUS crash during logout:
 - dyld_shared_cache_x86_64h (SkyLight 0x5ca4adf: 0x74 -> 0xEB) and .02 (AppleGVA 0x36179a: ke1 -> keX) both carry UF_COMPRESSED (0x80020).
 - On chunk [0x5ca4000, 0x5ca8000) (16 KiB), hashing with live byte 0xEB produced 18fe4a922f7086706ac4068ae8404d8f33af97b5f635c06c849e2af805b01b32 (matching the APFS mismatch log); restoring 0x74 produced 6511a40c1fc7c5707eeabb158fa555c4372465acd55a002f5a5cc17153c6b2b5 (matching expected hash).
-- Fix: PageGuard 1.1.2-apfs1 pre-evicts tracked neighbour pages in _vnode_pagein (64 KiB window, per-thread ActiveThreadSet anti-recursion) and restores original bytes before _cs_validate_page / _cs_validate_range revalidation. Escape hatches: -xedrmfixoff, -xedrmnoevict, -xedrmnorevalidate.
+- Fix: PageGuard 1.1.2-apfs1 pre-evicts tracked neighbour pages in _vnode_pagein (64 KiB window, per-thread ActiveThreadSet anti-recursion) and restores original bytes before _cs_validate_page / _cs_validate_range revalidation. Opt-out flags: -xedrmfixoff, -xedrmnoevict, -xedrmnorevalidate.
 - Offsets are pinned specifically to Sonoma 14.8.9 (23J631).
 
 50-cycle live refault stress test (SkyLight 30 cycles + AppleGVA .02 20 cycles):

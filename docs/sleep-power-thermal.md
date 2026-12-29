@@ -20,7 +20,7 @@ Upstream S0ixStandby 0.10.22 did not include two flags required on HP 14s-dq5xxx
 
 Note: S0ixStandby 0.10.22 Release binary strips local symbols (__realmain/__antimain/__start/__stop) while keeping _kmod_info; it is verified loaded and active via kextstat and IORegistry.
 
-### Redacted live sleep/wake excerpt (internal EFI, 2026-12-24 13:25:50 -> 13:26:19)
+### Sleep/wake log (2026-12-24 13:25:50 -> 13:26:19)
 
 29 s software sleep on battery (19% -> 19%) with Bluetooth earbuds connected (A2DP/HFP):
 ```text
@@ -46,11 +46,11 @@ Remaining power-efficiency item: PCH SLP_S0 stays 0 us solely because SPB (root 
 - Non-colliding fan metadata: F0ID ("CPU Fan"), F0Md (0 auto / 1 boost), F0Mn (0 from FMIN), F0Mx (dynamic max(FMAX=5000, peak) with 2-sample debounce capped at 7000 RPM to filter transient FRSP glitches like 7272), F0Tg (tracks live RPM in auto mode so Stats no longer shows Target speed: -1.0). Automatically skips FNum/F0Ac when SMCSuperIO owns ec-device = generic (scans gIODTPlane LPCB@1F first).
 - Inverted DSDT FRSP decode: 480000 / raw matches SMCSuperIO F0Ac within ~0.2% (5393 vs 5404 RPM live).
 - Thermal keys: TA0P from TZ01._TMP (sp78) and TS0P from OEM INTC1046 SEN1._TMP (sp78).
-- Read-only HP WMI telemetry: GTPS (thermal profile), GSAS (AC status), GBCC (charge control), GBCO (HP Battery Care mode), GBMF (battery/thermal fault bit), GHKS (hotkey byte EC0.SFHK), GFRC (camera/VT-d/KBLS/SAPS). SBCC is intentionally omitted because its DSDT loop has no timeout.
+- Read-only HP WMI keys: GTPS (thermal profile), GSAS (AC status), GBCC (charge control), GBCO (HP Battery Care mode), GBMF (battery/thermal fault bit), GHKS (hotkey byte EC0.SFHK), GFRC (camera/VT-d/KBLS/SAPS). SBCC is skipped because its DSDT loop has no timeout.
 - Opt-in controls: -hp14ssmcfanctrl (TZ01.FSSP max boost via setProperties, reverted on sleep/shutdown/stop) and optional SSDT-HP14S-THRM.aml (WMID.STPM for hp14sprofile=0..3).
 - Safe EC design: uses IOACPIPlatformDevice::evaluateObject only (zero raw 0x62/0x66 I/O, zero WSMI calls, lock-free reads in VirtualSMC IOSimpleLock).
 
-Verified live on internal EFI (post-sleep):
+Internal EFI post-sleep output:
 ```text
 HP14SSMCVersion="1.1.3"  HP14SFanOwnedBySMCSuperIO=Yes
 HP14SFanRPM=5393  HP14SFanPeriodCheck=5393  HP14SFanPeakObservedRpm=5454

@@ -31,9 +31,9 @@ RealtekCardReader 0.9.8 + RealtekCardReaderFriend 1.0.5 load cleanly; physical S
 ## Internal camera (HPCamFix 1.2.2)
 
 - Hardware: Quanta HP TrueVision HD Camera (0408:536c) on HS03 (8086:51ed).
-- [HPCamFix 1.2.2](https://github.com/AbyanDimas/HPCamFix/releases/tag/v1.2.2) (SHA-256 b9461c7af189b72a0615787f899bbea2f926bd4f0933568f77fe0d61ec354cb1) keeps the deterministic HS03 UsbConnectable = OSNumber(1, 8) boot-race fix and CMIOBaseUnits / AVFCapture format-gate overrides, and adds APFS compressed-page PageGuard 1.2.2-apfs1 (CMIOBaseUnits and dyld_shared_cache_x86_64h are both UF_COMPRESSED = 0x80020; checks !tainted before patching, pre-evicts neighbour pages on _vnode_pagein, restores original bytes on revalidation).
+- [HPCamFix 1.2.2](https://github.com/AbyanDimas/HPCamFix/releases/tag/v1.2.2) (SHA-256 b9461c7af189b72a0615787f899bbea2f926bd4f0933568f77fe0d61ec354cb1) keeps the HS03 UsbConnectable = OSNumber(1, 8) boot-race fix and CMIOBaseUnits / AVFCapture format-gate overrides, and adds APFS compressed-page PageGuard 1.2.2-apfs1 (CMIOBaseUnits and dyld_shared_cache_x86_64h are both UF_COMPRESSED = 0x80020; checks !tainted before patching, pre-evicts neighbour pages on _vnode_pagein, restores original bytes on revalidation).
 - Boot-args: -hpcamfixoff, -hpcamfixdbg, -hpcamfixnoeffects, -hpcamnoevict, -hpcamnorevalidate.
-- Live verification on internal EFI: HPCamFixPageGuardActive = Yes, PatchedPages = 1, EvictionErrors = 0, RevalidationFailures = 0; HP TrueVision HD Camera enumerates normally.
+- Internal EFI check: HPCamFixPageGuardActive = Yes, PatchedPages = 1, EvictionErrors = 0, RevalidationFailures = 0; HP TrueVision HD Camera shows up normally.
 
 ## Battery and CPU sensors
 
