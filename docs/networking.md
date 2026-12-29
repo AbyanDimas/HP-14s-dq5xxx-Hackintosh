@@ -93,7 +93,9 @@ On macOS Sonoma 14.8.9, /usr/sbin/bluetoothd is APFS-compressed (UF_COMPRESSED).
 
 PageGuard fixes this by tracking patched pages (32 slots), hooking _vnode_pagein (when vp && !upl) to pre-evict tracked neighbour pages in the same 64 KiB window outside IOLock, and restoring original bytes before revalidation in _cs_validate_page. Escape hatches: -btlfxnoevict, -btlfxnorevalidate.
 
-Note: branch hp14s-2.7.3-apfs1 in [AbyanDimas/BrcmPatchRAM](https://github.com/AbyanDimas/BrcmPatchRAM/tree/hp14s-2.7.3-apfs1) contains 2.7.3-apfs1 cleanly on top of upstream eea2846; master (0b2ec47) preserves the earlier 2.7.2 SCO drain-voice clamp separately.
+Note: branch hp14s-2.7.3-apfs1 in [AbyanDimas/BrcmPatchRAM](https://github.com/AbyanDimas/BrcmPatchRAM/tree/hp14s-2.7.3-apfs1) contains 2.7.3-apfs1 on top of upstream eea2846 plus the 2026-12-25 additions (USB class 0xEF UVC exclusion, Sonoma SCO +0x102/+0xea underflow clamps, and opt-in -btlfxwbs). The 2026-12-25 build (ecc7a849...) was verified on USB OPENCORE only; internal EFI disk0s1 still runs the 2026-12-24 PageGuard-only build (4836cd16...) until promoted.
+
+Note on RealtekBluetoothFirmware upstream PR: [PR #4](https://github.com/Nguyen12345tt/RealtekBluetoothFirmware/pull/4) ports the general fixes (0xEB MSB, LE 0x0A handling, 320-byte stack buffer, __atomic_* state, Interrupt IN + interface 0 filter, rtbtidle clamp, and standalone host unit/fuzz tests) onto upstream v1.0.3 (0319e7d). Fork CI run 52581066412 attempt 2 passed Xcode Debug/Release builds. Internal EFI disk0s1 stays on v1.1.0-hp14s (hp14s-btp-1.1.0) until tested/changed.
 
 ### Redacted live verification excerpts (Bluetooth)
 

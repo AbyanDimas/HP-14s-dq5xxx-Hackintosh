@@ -34,15 +34,29 @@ Fix (two parts):
 
 Result verified live on internal EFI: Built-in Output (2ch) is default output, Internal Microphone (2ch 48 kHz) is default input, and zero "not enough executable memory" errors appear in logs.
 
-## Internal DMIC array (TGLDmic-Enhanced 0.5.5)
+## Internal DMIC array (TGLDmic-Enhanced 0.5.6)
 
-Alder Lake internal DMICs route through the Intel audio DSP (NHLT) rather than Realtek HDA pins. Built from fork [AbyanDimas/TGLDmic-Enhanced](https://github.com/AbyanDimas/TGLDmic-Enhanced/releases/tag/v0.5.5-hp14s) (upstream rodrigosalesf/TGLDmic-Enhanced):
-- HP subsystem ID 0x8a1f103cu (103c:8a1f) added in Enhanced::adlBootCandidate().
+Alder Lake internal DMICs route through the Intel audio DSP (NHLT) rather than Realtek HDA pins. Built from fork [AbyanDimas/TGLDmic-Enhanced](https://github.com/AbyanDimas/TGLDmic-Enhanced/releases/tag/v0.5.6-hp14s) (upstream rodrigosalesf/TGLDmic-Enhanced):
+- HP subsystem ID 0x8a1f103cu (103c:8a1f) added in Enhanced::adlBootCandidate(), cross-checked against HP 14s Linux SOF IPC3 trace (31/31 PCM opcodes, ABI 3:22:1, bufsize 0x10000, period 0x4000, periods 4).
 - kSafetyOffset bumped 256 -> 512 frames, gain range -12 to +18 dB (default +10 dB).
-- 0.5.5 adds S0ix/CRST=0 recovery without DMA quarantine and pre-allocated <4GB DMA buffers.
-- Live SHA-256: ee6043c43ce4061df0c0ef9a819b0a27f13537a7ed99f45ba89ac1927e54d5d9, paired with boot-arg -tgldmicadlsvc.
-- Verified live across sleep/wake: sof-adl.ri reaches FW_READY in 13.7 ms, 20/20 IPC OK, clean capture and teardown both before and after wake.
+- 0.5.5 added S0ix/CRST=0 recovery without DMA quarantine and pre-allocated <4GB DMA buffers.
+- 0.5.6 (promoted to internal EFI disk0s1 and /Library/Audio/Plug-Ins/HAL/TGLDmic.driver on 2026-12-28):
+  - Detects PCI 00:16.0 (HECI 8086:51e0) in tryInit() and before DSP power-up in bootDsp(), decodes ROM_STATUS / ROM_ERROR (including 0x06000021 CSE_IPC_RESET_PHASE_1 / CSE_CSR), and exports CSME/HECI properties in IORegistry.
+  - Adds 10s -> 30s -> 60s retry backoff in gatedStart() before holdPower() when CSME is absent or hung.
+  - Overrides systemWillShutdown() for clean S5 teardown (corePowerDown + restorePciAfterPowerOff for DEVC/PGCTL/CGCTL and EM2 when D0/GCTL=1) and fixes missing releasePower() on quarantine paths.
+  - HAL 0.5.6 shows backend state in the device name, throttles error logs to 15 s, uses %{public}s, and labels 0xe00002c5 as exclusive access.
+- Live SHA-256: TGLDmic.kext 51b630756080e01bac0764eeedd54235ff5ad832fc2504f5d97933bcac4294fb (Info.plist ab6855afa1051c918d5cee6b2db7cd6dee8d0eaf850c931dfd64ad5a0231222a), TGLDmic.driver b294c6dcff931a82dbdf139519e4b190af721e2fdf0f1e2b0548facb93787025, paired with boot-arg -tgldmicadlsvc.
+- Verified live on internal EFI (2026-12-28 15:51): HECI 00:16.0 present (PCI 8086:51e0), CSMEState="ok", 3 consecutive OK FW_READY cycles (15.30 ms -> 14.18 ms -> 11.24 ms), clean idle teardown (ADSPCS 0x00000f0f, GCTL 0x00000101), and RTAID input rms -31.5 / peak -4.0 dBFS (-31.0 / -0.35 dBFS). One initial startup sample read rms -0.96 / peak -0.28 dBFS.
+- Sleep/wake verified on USB prior to promotion: PC10=99%, HDA D3 clean, drops=0, SOF re-boot in 14.22 ms with 20/20 IPC OK.
+- Earlier mic failure coincided with both 00:16.0 and Intel PTT/TPM CRB disappearing from PCI/ACPI; a full S5 shutdown restored both, confirming a hardware/BIOS CSME hang.
 - Note: avconferenced sandbox denials on /Library/Audio/Plug-Ins/HAL/TGLDmic.driver are standard macOS HAL sandbox noise and do not break capture.
+
+## Call echo-cancellation tap alignment (HP14SAudioTapFix 1.0.0)
+
+Source and notes live in [Post-Install/HP14SAudioTapFix](../Post-Install/HP14SAudioTapFix/README.md).
+- Promoted to internal EFI disk0s1 at Kernel->Add[21] (after AppleALC.kext, MinKernel 23.0.0).
+- Binary SHA-256: 594b25d53dac93893d46f5332aed4ee6b0fd0ba4e99f3b57f6df4c3bd9c4e451.
+- Keeps AppleHDA virtual tap stream (IOAudioStreamTap = 1) at 48 kHz (omits 44.1 kHz when 48 kHz is present) to avoid VoiceProcessorV3 44.1/48 kHz overload (dropped 5 s VoiceProcessingIO overloads from 147-371 to 0 on USB boot #2). Escape hatches: -hp14saudiotapkeep44, -hp14saudiotapoff.
 
 ## Boot chime status
 

@@ -9,7 +9,7 @@ Current production stack on v4.4.0 (macOS Sonoma 14.8.9 / 23J631):
 - [XeAV1 1.0.5](https://github.com/AbyanDimas/XeAV1/releases/tag/v1.0.5) (SHA-256 b295135cecebbcffb175e2e24576d0997c6951ec656185a0a24d72e2bae2f4b5)
 - [XeVPx 1.2.2](https://github.com/AbyanDimas/XeVPx/releases/tag/v1.2.2) (SHA-256 683c1d5e8bb47febbbe89c9fff521b1c2aaed347bca256e8720629dd571265a9)
 - VP9SigningAnchor 1.0.0 (trusts HP14S VP9 Software Signing alongside b00t0x via AMFIAnchor 0.1.2)
-- Userspace payload: WhateverXe-Graphics-0.4.6.pkg in /Library/Extensions and /Library/GPUBundles (installed XeAV1.bundle and XeVPx.bundle remain 1.0.0 and passed 100.00% 4K/FG/10-bit tests; upgrading to signed 1.0.5/1.2.2 bundles is optional)
+- Userspace payload: WhateverXe-Graphics-0.4.6.pkg in /Library/Extensions and /Library/GPUBundles. On 2026-12-25, /Library/GPUBundles/XeAV1.bundle and XeVPx.bundle were upgraded from 1.0.0 to signed rebuilds carrying the main-branch fixes (128-byte pitch align, IOObjectRelease lifetime fix, AV1 shift UB fix, VP8 KfYModeProb/KfUVModeProb fix; backup in ~/Desktop/gpu_bundles_backup_20261225/). On 2026-12-29, AppleIntelTGLGraphicsVADriver.bundle received VALeakFix (see below; backup in /Library/VALeakFix-backup/).
 
 Framebuffer properties on PciRoot(0x0)/Pci(0x2,0x0):
 framebuffer-patch-enable = 01000000, framebuffer-stolenmem = 0000c003.
@@ -71,7 +71,21 @@ VP9/VP8 test_vt_vpx: vp09 & vp08 VTIsHardwareDecodeSupported=1, UsingHardwareAcc
 Post-stress: IntelAccelerator recoveryCount=0, gartUsedBytes=127 MB / 7.51 GB, 0 GPU Hang/Restart
 ```
 
-Honest gap: full VP9/VP8 bitstream pixel verification has not been run yet in this session (ffmpeg/vpxenc were not installed on target; only HW decoder session registration was verified).
+Honest gap: cold CLI callers that invoke VideoToolbox before Metal loads return -12906 on XeAV1 attempt 0 and on XeVPx until MTLDriver loads XeVPxLdr (GUI apps load Metal first).
+
+## 2026-12-25 XeAV1/XeVPx bundle fixes
+
+- XeVPx.bundle (SHA-256 4b64f51fb3da71337d9e4d7a2d581c635ebc44f788fcd9a19cb0989cd078ee3f): RFC 6386 KfYModeProb/KfUVModeProb on VP8 keyframes, 128-byte pitch alignment, deferred IOObjectRelease(svc). Verified via VideoToolbox: test-25fps.vp8.pack 250/250 (bad=0, down from 250/250 corrupt), vp9.pack 250/250, vp9_2.pack 250/250 (repro_new_vpx), and bear-*.webm.
+- XeAV1.bundle (SHA-256 5cdf1dd4bc49004aa85652f043a71d0effb59f36613cbdc089d9a77c7ab12cfc): signed left-shift UB fix in av1_parser.cpp, 128-byte pitch alignment, deferred IOObjectRelease(svc). Compared vs dav1d 1.6.0: bbb_1080p_av1.mp4 0/5 diff, av1-1-b8-02-allintra.ivf 0/39 diff (and 39/39 via VideoToolbox), av1-svc-L2T2.ivf 0/16 diff. Minor remaining luma-only edge deltas when lf != 0 (U/V bit-exact).
+
+## 2026-12-29 AppleIntelTGLGraphicsVADriver leak fix (VALeakFix)
+
+Full writeup and source live in [docs/drafts/vadriver-leak-fix.md](drafts/vadriver-leak-fix.md) and [docs/drafts/VALeakFix.c](drafts/VALeakFix.c).
+- Root cause of Finder/Preview stalls, stalling for detach from IntelAccelerator (15 s), 0xE00002C7, and WindowServer timed out fence: 5 leaks inside AppleIntelTGLGraphicsVADriver 16.0.32 drove a single VTDecoderXPCService to 826 IGAccelSharedUserClient instances (pushing IntelAccelerator to 1,016 children against kIOServiceBusyMax = 1024).
+- Patched 4 wrapper destructors (H264, MPEG4VC1, MPEG2, cap20) missing m_decoder deletion and HEVC surface dec+0x5250 leaked when dec+0xbae == 0.
+- Installed under /Library/GPUBundles/AppleIntelTGLGraphicsVADriver.bundle (loaded via LC_LOAD_DYLIB @loader_path/VALeakFix in Contents/MacOS/P, TGLVA untouched and byte-identical, ad-hoc signed, backup at /Library/VALeakFix-backup/). Runtime flags: VALEAKFIX_DISABLE=1, VALEAKFIX_LOG=1.
+- Verified: system IGAccelSharedUserClient dropped 170 -> 41, zero per-session leaks across 32 vt_mega cases + 50/50 H.264/HEVC leak checks + QuickLook/Preview/Metal/MPS/OpenGL/Vision, zero stalls, zero 0xE00002C7, zero fence timeouts, recoveryCount = 0.
+- Note: WindowServer transaction timed out events appear independently of GPU stalls (e.g. during WhatsApp window visibility transitions), and Firefox GPU Helper sandbox lookups + task_info(flavor=22) SDK 27 warnings are normal macOS behavior.
 
 ## Expected ioreg checks after boot
 

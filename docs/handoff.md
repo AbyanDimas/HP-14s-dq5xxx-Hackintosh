@@ -1,6 +1,6 @@
-# Session Handoff and Verified Baseline (v4.4.0)
+# Session Handoff and Verified Baseline (v4.4.0 + 2026-12-29 sync)
 
-This page is the full technical baseline for HP Laptop 14s-dq5xxx as of 2026-12-24 (EFI release v4.4.0, live on internal ESP disk0s1). It exists so a fresh session can verify state immediately without re-debugging solved issues or guessing.
+This page is the full technical baseline for HP Laptop 14s-dq5xxx as of 2026-12-29 (internal EFI disk0s1 started from v4.4.0 on 2026-12-24 and promoted TGLDmic 0.5.6 + HP14SAudioTapFix 1.0.0 on 2026-12-28; userspace /Library/GPUBundles received XeAV1/XeVPx Dec 25 rebuilds and VALeakFix on Dec 29). It exists so a fresh session can verify state immediately without re-debugging solved issues or guessing.
 
 ## 1. Target hardware and OS
 
@@ -29,20 +29,21 @@ Own repos (issues disabled, discussions disabled, branch protection enabled, no 
 Forks:
 - AirPort-RTW (hp14s-1.3.1b5, v1.3.1b5-hp14s.8) — upstream JoMei9019-real/AirPort-RTW
 - Realtek-AirPort-Family (main, v2.0.0-hp14s, disabled rollback) — upstream xnoah222/Realtek-AirPort-Family
-- RealtekBluetoothFirmware (hp14s-btp-1.1.0, v1.1.0-hp14s) — upstream Nguyen12345tt/RealtekBluetoothFirmware
-- BrcmPatchRAM (hp14s-2.7.3-apfs1, v2.7.3-apfs1; master 0b2ec47 kept intact) — upstream acidanthera/BrcmPatchRAM
+- RealtekBluetoothFirmware (hp14s-btp-1.1.0, v1.1.0-hp14s on internal EFI; feat/safety-hardening-and-hci-tests open as upstream [PR #4](https://github.com/Nguyen12345tt/RealtekBluetoothFirmware/pull/4) on v1.0.3 / 0319e7d) — upstream Nguyen12345tt/RealtekBluetoothFirmware
+- BrcmPatchRAM (hp14s-2.7.3-apfs1: v2.7.3-apfs1 + Dec 25 UVC/SCO/WBS commit tested on USB only; master 0b2ec47 kept intact) — upstream acidanthera/BrcmPatchRAM
 - Lilu (hp14s-1.7.3-16k, v1.7.3-hp14s.16k) — upstream acidanthera/Lilu
 - WhateverXe (hp14s-0.9.0 & main, v0.9.2-hp14s.2) — upstream b00t0x/WhateverXe
 - VirtualSMC (master, v1.3.9-hp14s) — upstream acidanthera/VirtualSMC
 - S0ixStandby (hp14s-0.10.22, v0.10.22-hp14s.1) — upstream labrouss/S0ixStandby
-- TGLDmic-Enhanced (main, v0.5.5-hp14s) — upstream rodrigosalesf/TGLDmic-Enhanced
+- TGLDmic-Enhanced (main, v0.5.6-hp14s) — upstream rodrigosalesf/TGLDmic-Enhanced
 - AppleALC (master, layout-id 98) — upstream acidanthera/AppleALC
 
 ## 3. Promoted internal EFI (disk0s1) SHA-256 baseline
 
 - EFI/OC/ACPI/SSDT-HP14S-THRM.aml: 1b2870286e3753824244c1119284ff5ab10d559c58af3c8a1d875fcff1a0e5c7
 - AirPortRTW.kext binary: a103f681f3a2f77146d6beae3517d2894c3adfa1ebdaa2b3b358f2525a2e21eb
-- BlueToolFixup.kext binary: 4836cd166e62776e40d33896791a054b084b43040b5f7932cbbb296d73dd10d3
+- BlueToolFixup.kext binary (internal EFI): 4836cd166e62776e40d33896791a054b084b43040b5f7932cbbb296d73dd10d3
+- HP14SAudioTapFix.kext binary (Kernel->Add[21]): 594b25d53dac93893d46f5332aed4ee6b0fd0ba4e99f3b57f6df4c3bd9c4e451
 - HP14SSMC.kext binary: f7c95c52c74cdd36882d735221e07afc6261942bf1a132691a04c3aa45f4804e
 - HPCamFix.kext binary: b9461c7af189b72a0615787f899bbea2f926bd4f0933568f77fe0d61ec354cb1
 - Lilu.kext binary: c5bfab5f5af64263343c367cb6c426c5f43c417ac2aa9a6cc2b04161766ea57d
@@ -50,12 +51,18 @@ Forks:
 - RealtekBluetoothFirmware.kext binary: ca4cd724c60dfe719c21651651be0ea9b784bf72ec2385bfb19116638d09118c
 - S0ixStandby.kext binary: 53846785c937c1c78a9a2174ff1715ea6813e488848a074472f3141e7ceac308
 - SMCProcessor.kext binary: c36aa2ff5c8843786cce4e96fea95afa019159068b0c3469054cff21841bcdbc
-- TGLDmic.kext binary: ee6043c43ce4061df0c0ef9a819b0a27f13537a7ed99f45ba89ac1927e54d5d9
+- TGLDmic.kext 0.5.6 binary: 51b630756080e01bac0764eeedd54235ff5ad832fc2504f5d97933bcac4294fb
 - WhateverXe.kext binary: 388f3c633e714e8c4bf72389187e10aef1538f8bf58a40ae0ee61e98d600ddc1
 - XeAV1.kext binary: b295135cecebbcffb175e2e24576d0997c6951ec656185a0a24d72e2bae2f4b5
 - XeDRMFix.kext binary: 1a3b806f468f1109b487a8b140d3dad5a40fcf48b2eaea6c0ac00bddc54a7a85
 - XeVPx.kext binary: 683c1d5e8bb47febbbe89c9fff521b1c2aaed347bca256e8720629dd571265a9
 - AirPort_RTW88.kext binary (disabled rollback): 3e15b85ebb2b1c80da2a75612c0e83e4162da423b98bcf4ea36d9882d5f813f4
+
+Userspace /Library changes (outside ESP):
+- TGLDmic.driver 0.5.6: b294c6dcff931a82dbdf139519e4b190af721e2fdf0f1e2b0548facb93787025
+- XeAV1.bundle (2026-12-25): 5cdf1dd4bc49004aa85652f043a71d0effb59f36613cbdc089d9a77c7ab12cfc
+- XeVPx.bundle (2026-12-25): 4b64f51fb3da71337d9e4d7a2d581c635ebc44f788fcd9a19cb0989cd078ee3f
+- AppleIntelTGLGraphicsVADriver.bundle VALeakFix (2026-12-29): see [docs/drafts/vadriver-leak-fix.md](drafts/vadriver-leak-fix.md)
 
 Production boot-args (26 unique tokens, zero debug flags):
 ```text
@@ -76,6 +83,10 @@ Production OpenCore state: Misc.Boot.ShowPicker = False, Misc.Debug Target/Apple
 8. SMCProcessor 0.00 W RAPL flicker: concurrent Stats/HWMonitorSMC2 reads hit energyAfter == energyBefore before the 500 ms updateCounters tick. Fixed in SMCProcessor 1.3.9.
 9. Missing fan metadata and secondary temp sensor: fixed by HP14SSMC 1.1.3 (F0ID/F0Md/F0Mn/F0Mx/F0Tg, TA0P, TS0P, 2-sample debounce, no F0Ac collision with SMCSuperIO).
 10. S0ixStandby 0.10.22 regression check: upstream dropped -s0ixrtwpm and -s0ixd3sleep; both were ported into 0.10.22-hp14s.1 with read-only RTL8822CE L1SS diagnostics.
+11. Mic vanishing after reboot (2026-12-28): both PCI 00:16.0 (HECI) and Intel PTT/TPM CRB disappeared together; full S5 shutdown restored both. TGLDmic 0.5.6 adds explicit 00:16.0 checks, ROM_ERROR decode, retry backoff, and systemWillShutdown cleanup.
+12. VoiceProcessingIO / WhatsApp call overload (2026-12-25/28): AppleHDA virtual tap stream offered 44.1 kHz before 48 kHz; HP14SAudioTapFix 1.0.0 keeps it aligned to 48 kHz (returns original uint32_t to avoid assertion line 7600).
+13. Finder/Preview/WindowServer GPU stalls (2026-12-29): AppleIntelTGLGraphicsVADriver 16.0.32 leaked IGAccelSharedUserClient across 4 wrapper destructors plus HEVC surface dec+0x5250 (reaching 1,016/1,024 IntelAccelerator children). Fixed via VALeakFix (system count 170 -> 41, zero stalls/0xE00002C7/fence timeouts).
+14. VP8 250/250 corrupt frames & pitch align (2026-12-25): fixed via XeVPx KfYModeProb/KfUVModeProb + 128-byte pitch alignment and XeAV1 shift UB fix + 128-byte pitch alignment + IOObjectRelease lifetime fix.
 
 ## 5. Redacted live snapshot (internal EFI boot 2026-12-24 13:19 -> post-sleep 13:26)
 
