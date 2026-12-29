@@ -9,17 +9,12 @@
   - Inspect `pmset -g`, `pmset -g sched`, `pmset -g log | grep -B1 -A2 "Wake Requests"` to identify the RTC alarm / `powerd` maintenance caller (`powernap`, `proximitywake`, `ttyskeepawake`, `com.apple.acmd.alarm`, or `CSPNEvaluation`).
   - Inspect `ioreg -r -c S0ixStandby` residency counters (`PC10` vs `SLP_S0`) and verify why `RTC/Maintenance` woke the machine repeatedly.
 
-## 2. Bluetooth Daemon Faults (`ExcUserFault_bluetoothd`)
-- **Observed:** Repeated `ExcUserFault_bluetoothd-2026-12-15-*.ips` entries in `/Library/Logs/DiagnosticReports/` (`Realtek USB 0bda:b00c` + `RealtekBluetoothFirmware` / `BlueToolFixup`).
-- **Next Checks:** Inspect the `.ips` faulting thread/stack trace and test whether disabling/tuning BT power-management or BlueToolFixup properties resolves it.
+## 2. Bluetooth Daemon Faults (`ExcUserFault_bluetoothd`) - fixed in `2.7.3-apfs1`
+- Earlier `ExcUserFault_bluetoothd-2026-12-15-*.ips` crashes came from APFS `decmpfs error 94` / `SIGBUS` on compressed `/usr/sbin/bluetoothd` pages (`acidanthera/bugtracker#2575`). Fixed by `BlueToolFixup 2.7.3-apfs1` PageGuard (see [docs/networking.md](docs/networking.md)).
 
-## 3. Post-Reboot Non-Debug EFI Verification (`v4.3.0`)
-- Confirm after next reboot of `hp14s`:
-  - `-xeav1dbg` absent from `sysctl kern.bootargs`
-  - `DebugEnhancer.kext` not loaded (`kextstat`)
-  - `Misc.Debug` clean (`AppleDebug=False`, `ApplePanic=False`, `Target=0`, `DisplayLevel=0`)
-  - `XeAV1Supported = Yes` and `VTIsHardwareDecodeSupported('av01') = 1` intact.
+## 3. Non-Debug EFI Check - done
+- Confirmed on internal EFI boots: `-xeav1dbg` absent, `DebugEnhancer.kext` not loaded, `Misc.Debug` flags all off, and `XeAV1Supported = Yes`.
 
-## 4. Video Codecs (`XeVPx` Standalone Migration — Done in `v1.2.0`)
+## 4. Video Codecs (`XeVPx` standalone migration - done in `v1.2.0`)
 - Migrated `AbyanDimas/XeVPx` (renamed from `XeVP9`, `v1.2.0`) to standalone `VTRegisterVideoDecoderWithInfo` architecture supporting both **VP9 (`'vp09'`) via Gen12 HCP** and **VP8 (`'vp08'`) via Gen12 MFX** (`XeVPx.bundle` + `XeVPxLdr` + `XeVPx.kext` + `.pkg` installer + CI).
 - Replaced legacy `V9` / `desvio.py` / `G15VP9.conf` detours in `AppleIntelTGLGraphicsVADriver.bundle` (restored pristine Apple-signed bundle), removed `-wex-vp9`, and kept `VP9SigningAnchor.kext` for `HP14S VP9 Software Signing` across `XeAV1`, `XeVPx`, and `AppleIntelTGLGraphicsMTLDriver.bundle`.

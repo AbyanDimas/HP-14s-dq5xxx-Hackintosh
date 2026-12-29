@@ -4,7 +4,7 @@ Hardware:
 - Wi-Fi: Realtek RTL8822CE PCIe (01:00.0, 10ec:c822, subsys 103c:85f7)
 - Bluetooth: Realtek USB radio (0bda:b00c on HS10)
 
-Current production stack on v4.4.0 (macOS Sonoma 14.8.9 / 23J631):
+Current stack (macOS Sonoma 14.8.9 / 23J631):
 - Wi-Fi active: [AirPortRTW 1.3.1b5-hp14s.8](https://github.com/AbyanDimas/AirPort-RTW/releases/tag/v1.3.1b5-hp14s.8) (SHA-256 a103f681f3a2f77146d6beae3517d2894c3adfa1ebdaa2b3b358f2525a2e21eb, Info.plist f51b713aad55bc2b8c87d00384fedeea8680b96973fdb9893b10d90eeb05870b)
 - Wi-Fi rollback (disabled): AirPort_RTW88 2.0.0 from [AbyanDimas/Realtek-AirPort-Family](https://github.com/AbyanDimas/Realtek-AirPort-Family/releases/tag/v2.0.0-hp14s) (kept with Enabled = False for 1-toggle fallback)
 - Legacy fallback (disabled): RealtekRTL8822C 0.0.6
@@ -53,7 +53,7 @@ scan blank SSID from known BSS <REDACTED> stype=0x80 beacon_named=0; kept known 
 handleASSOCIATE wpa2-psk ssid_len=11 -> auth-response-ok -> assoc-response-ok (AID=4)
 EAPOL M1->M2->M3->M4 (ACK) -> WPA2 connected! (ch 149, 20 MHz, RSSI -55 dBm)
 TX_BE_POSTED=268173 == TX_BE_RECLAIMED=268173 (0 leak)
-TX_QUEUE_CAPACITY=2048 TX_QUEUE_DROPS=5220 (1,947/100k vs .6 baseline 5,166/100k)
+TX_QUEUE_CAPACITY=2048 TX_QUEUE_DROPS=5220 (1,947/100k vs .6 5,166/100k)
 Ierrs=0 Oerrs=0 TX_RING_FULL=0 TX_DROP_DMA_MAP=0 TX_DROP_HCI=0 TX_DROP_ENCAP=0
 ```
 

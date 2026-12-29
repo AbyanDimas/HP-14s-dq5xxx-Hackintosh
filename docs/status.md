@@ -1,6 +1,6 @@
-# Session Handoff and Verified Baseline (v4.4.0 + 2026-12-29 sync)
+# System Status and File Hashes (v4.4.0 + Dec 2026 updates)
 
-This page is the full technical baseline for HP Laptop 14s-dq5xxx as of 2026-12-29 (internal EFI disk0s1 started from v4.4.0 on 2026-12-24 and promoted TGLDmic 0.5.6 + HP14SAudioTapFix 1.0.0 on 2026-12-28; userspace /Library/GPUBundles received XeAV1/XeVPx Dec 25 rebuilds and VALeakFix on Dec 29). It exists so a fresh session can verify state immediately without re-debugging solved issues or guessing.
+Current state of HP Laptop 14s-dq5xxx as of 2026-12-29. Internal EFI disk0s1 started from v4.4.0 on 2026-12-24 and picked up TGLDmic 0.5.6 + HP14SAudioTapFix 1.0.0 on 2026-12-28. Under /Library/GPUBundles, XeAV1.bundle and XeVPx.bundle were rebuilt on Dec 25 and AppleIntelTGLGraphicsVADriver.bundle got VALeakFix on Dec 29.
 
 ## 1. Target hardware and OS
 
@@ -27,18 +27,18 @@ Own repos (issues disabled, discussions disabled, branch protection enabled, no 
 - XeVPx (main, v1.2.2)
 
 Forks:
-- AirPort-RTW (hp14s-1.3.1b5, v1.3.1b5-hp14s.8) — upstream JoMei9019-real/AirPort-RTW
-- Realtek-AirPort-Family (main, v2.0.0-hp14s, disabled rollback) — upstream xnoah222/Realtek-AirPort-Family
-- RealtekBluetoothFirmware (hp14s-btp-1.1.0, v1.1.0-hp14s on internal EFI; feat/safety-hardening-and-hci-tests open as upstream [PR #4](https://github.com/Nguyen12345tt/RealtekBluetoothFirmware/pull/4) on v1.0.3 / 0319e7d) — upstream Nguyen12345tt/RealtekBluetoothFirmware
-- BrcmPatchRAM (hp14s-2.7.3-apfs1: v2.7.3-apfs1 + Dec 25 UVC/SCO/WBS commit tested on USB only; master 0b2ec47 kept intact) — upstream acidanthera/BrcmPatchRAM
-- Lilu (hp14s-1.7.3-16k, v1.7.3-hp14s.16k) — upstream acidanthera/Lilu
-- WhateverXe (hp14s-0.9.0 & main, v0.9.2-hp14s.2) — upstream b00t0x/WhateverXe
-- VirtualSMC (master, v1.3.9-hp14s) — upstream acidanthera/VirtualSMC
-- S0ixStandby (hp14s-0.10.22, v0.10.22-hp14s.1) — upstream labrouss/S0ixStandby
-- TGLDmic-Enhanced (main, v0.5.6-hp14s) — upstream rodrigosalesf/TGLDmic-Enhanced
-- AppleALC (master, layout-id 98) — upstream acidanthera/AppleALC
+- AirPort-RTW (hp14s-1.3.1b5, v1.3.1b5-hp14s.8), upstream JoMei9019-real/AirPort-RTW
+- Realtek-AirPort-Family (main, v2.0.0-hp14s, disabled rollback), upstream xnoah222/Realtek-AirPort-Family
+- RealtekBluetoothFirmware (hp14s-btp-1.1.0, v1.1.0-hp14s on internal EFI; feat/safety-hardening-and-hci-tests open as upstream [PR #4](https://github.com/Nguyen12345tt/RealtekBluetoothFirmware/pull/4) on v1.0.3 / 0319e7d), upstream Nguyen12345tt/RealtekBluetoothFirmware
+- BrcmPatchRAM (hp14s-2.7.3-apfs1: v2.7.3-apfs1 + Dec 25 UVC/SCO/WBS commit tested on USB only; master 0b2ec47 kept intact), upstream acidanthera/BrcmPatchRAM
+- Lilu (hp14s-1.7.3-16k, v1.7.3-hp14s.16k), upstream acidanthera/Lilu
+- WhateverXe (hp14s-0.9.0 & main, v0.9.2-hp14s.2), upstream b00t0x/WhateverXe
+- VirtualSMC (master, v1.3.9-hp14s), upstream acidanthera/VirtualSMC
+- S0ixStandby (hp14s-0.10.22, v0.10.22-hp14s.1), upstream labrouss/S0ixStandby
+- TGLDmic-Enhanced (main, v0.5.6-hp14s), upstream rodrigosalesf/TGLDmic-Enhanced
+- AppleALC (master, layout-id 98), upstream acidanthera/AppleALC
 
-## 3. Promoted internal EFI (disk0s1) SHA-256 baseline
+## 3. Internal EFI (disk0s1) SHA-256 hashes
 
 - EFI/OC/ACPI/SSDT-HP14S-THRM.aml: 1b2870286e3753824244c1119284ff5ab10d559c58af3c8a1d875fcff1a0e5c7
 - AirPortRTW.kext binary: a103f681f3a2f77146d6beae3517d2894c3adfa1ebdaa2b3b358f2525a2e21eb
@@ -64,14 +64,14 @@ Userspace /Library changes (outside ESP):
 - XeVPx.bundle (2026-12-25): 4b64f51fb3da71337d9e4d7a2d581c635ebc44f788fcd9a19cb0989cd078ee3f
 - AppleIntelTGLGraphicsVADriver.bundle VALeakFix (2026-12-29): see [docs/drafts/vadriver-leak-fix.md](drafts/vadriver-leak-fix.md)
 
-Production boot-args (26 unique tokens, zero debug flags):
+Boot-args (26 unique tokens, no debug flags):
 ```text
 -allow3d -disablegfxfirmware -igfxdvmt -s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -tgldmicadlsvc -btlfxboardid -btlfxallowanyaddr -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm lilucpu=16 -wex-d13-dither rtwcc=ID ps2kbdonly=1 -rtwnoawdlhop
 ```
 
-Production OpenCore state: Misc.Boot.ShowPicker = False, Misc.Debug Target/AppleDebug/ApplePanic/DisableWatchDog = all off, DebugEnhancer.kext disabled, UEFI.Audio.DisconnectHda = True, PlayChime = Enabled, MaximumGain = -15, MinimumAssistGain = -30, SetupDelay = 0.
+OpenCore settings: Misc.Boot.ShowPicker = False, Misc.Debug Target/AppleDebug/ApplePanic/DisableWatchDog = all off, DebugEnhancer.kext disabled, UEFI.Audio.DisconnectHda = True, PlayChime = Enabled, MaximumGain = -15, MinimumAssistGain = -30, SetupDelay = 0.
 
-## 4. Solved root causes (do not re-debug)
+## 4. Fixed issues
 
 1. bluetoothd SIGBUS crash loop: APFS decmpfs error 94 on UF_COMPRESSED /usr/sbin/bluetoothd chunk 0x184000 (BlueToolFixup patch at 0x1867c0). Fixed by BlueToolFixup 2.7.3-apfs1 PageGuard.
 2. WindowServer SIGBUS crash on logout (2026-12-24 00:57): identical APFS decmpfs error 94 on dyld_shared_cache_x86_64h chunk 0x5ca4000 (XeDRMFix SkyLight patch 0x5ca4adf). Fixed by XeDRMFix 1.1.2 PageGuard; same preventive fix applied in HPCamFix 1.2.2 for CMIOBaseUnits / AVFCapture.

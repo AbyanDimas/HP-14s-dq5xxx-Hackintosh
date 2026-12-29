@@ -7,7 +7,7 @@ HP Laptop 14s-dq5xxx uses Modern Standby (S0ix) in firmware with no legacy S3 su
 - ACPI: SSDT-DEEPIDLE.aml (enables LPS0 / _GPE LXEN on Darwin)
 - Kexts: [S0ixStandby 0.10.22-hp14s.1](https://github.com/AbyanDimas/S0ixStandby/releases/tag/v0.10.22-hp14s.1) (SHA-256 53846785c937c1c78a9a2174ff1715ea6813e488848a074472f3141e7ceac308), DeepIdleInputWake 1.1.1, HibernationFixup 1.5.4
 - Boot-args: -s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm
-- Debug note: -s0ixpcidump is omitted in production config.plist. Do not enable s0ixtrace= without a specific reason (traceSetup stays off by default, zero CMOS writes).
+- Debug note: -s0ixpcidump is omitted from config.plist. Do not enable s0ixtrace= without a specific reason (traceSetup stays off by default, zero CMOS writes).
 - pmset profile: hibernatemode 0 standby 0 darkwakes 0 tcpkeepalive 0 powernap 0 proximitywake 0 ttyskeepawake 0 disksleep 1 (battery: lowpowermode 1 lessbright 1 displaysleep 5).
 
 ### S0ixStandby 0.10.22-hp14s.1 port notes

@@ -31,6 +31,7 @@ OpenCore 1.0.8 setup for HP Laptop 14s-dq5xxx (Board 8A1F, BIOS F.22, Core i3-12
 * SSDT-GPI0.aml: sets GPHD=0 in _SB.GPI0._INI for SYNA32C5 GPIO interrupt routing
 * SSDT-DEEPIDLE.aml: LPS0 / _GPE LXEN hooks for S0ixStandby
 * SSDT-BAT0.aml: HT03XL battery telemetry (_BIX/_BST cleanup with L11119-855 serial and DesignCapacity)
+* SSDT-HP14S-THRM.aml: optional HP WMI thermal profile helper for HP14SSMC
 
 ### ACPI -> Patch & Quirks
 * PNLF to XNLF (`504e4c46` -> `584e4c46`)
@@ -44,11 +45,11 @@ AvoidRuntimeDefrag, DevirtualiseMmio, EnableSafeModeSlide, FixupAppleEfiImages, 
 
 ### DeviceProperties -> Add
 * `PciRoot(0x0)/Pci(0x2,0x0)`: `framebuffer-patch-enable = 01000000`, `framebuffer-stolenmem = 0000c003` (64 MB)
-* `PciRoot(0x0)/Pci(0x1f,0x3)`: `layout-id = 0d000000` (13)
+* `PciRoot(0x0)/Pci(0x1f,0x3)`: `layout-id = 62000000` (98)
 * Cosmetic PCI entries across `00:00.0`, `00:04.0`, `00:08.0`, `00:14.2`, `00:15.0/1`, `00:16.0`, `00:1c.0/00:00.0`, `00:1d.0/00:00.0`, `00:1f.0/4/5`
 
 ### Kernel -> Block / Emulate / Quirks
-* Block: `com.apple.iokit.IOSkywalkFamily` (Enabled = True) so IOSkywalkFamily 1.0 + IO80211FamilyLegacy attach AirPort_RTW88
+* Block: `com.apple.iokit.IOSkywalkFamily` (Enabled = True) so IOSkywalkFamily 1.0 + IO80211FamilyLegacy attach AirPortRTW (AirPort_RTW88 kept disabled as rollback)
 * Emulate: Cpuid1Data `e5060700 00008000 00000000 00000000`, Cpuid1Mask `ffffffff 0000ff00 00000000 00000000`
 * Quirks: AppleXcpmCfgLock, CustomSMBIOSGuid, DisableIoMapper, DisableLinkeditJettison, DisableRtcChecksum, ExtendBTFeatureFlags, LapicKernelPanic, PanicNoKextDump, PowerTimeoutKernelPanic, ProvideCurrentCpuInfo; SetApfsTrimTimeout = -1
 
@@ -58,7 +59,7 @@ AvoidRuntimeDefrag, DevirtualiseMmio, EnableSafeModeSlide, FixupAppleEfiImages, 
 * Bluetooth NVRAM keys: bluetoothExternalDongleFailed = `00`, bluetoothHostControllerSwitchBehavior = `always`, bluetoothInternalControllerInfo = `0000000000000000000000000000`
 * boot-args:
   ```text
-  -allow3d -disablegfxfirmware -igfxdvmt -s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -tgldmicadlsvc -btlfxboardid -btlfxallowanyaddr -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm lilucpu=16 -wex-vp9
+  -allow3d -disablegfxfirmware -igfxdvmt -s0ixhdapm s0ixhdapg=0 -s0ixl12 -s0ixclkpm -tgldmicadlsvc -btlfxboardid -btlfxallowanyaddr -nodisplaysleepDC6 dc6config=0 -wex-d13-sleep-wells -s0ixecwake -s0ixd3 -s0ixd3sleep -s0ixlpssd3 -s0ixtpmidle -s0ixwifipm -s0ixecfilter -s0ixrtwpm lilucpu=16 -wex-d13-dither rtwcc=ID ps2kbdonly=1 -rtwnoawdlhop
   ```
 * `Misc -> Debug`: `AppleDebug = False`, `ApplePanic = False`, `DisableWatchDog = False`, `DisplayLevel = 0`, `Target = 0` for clean daily boots (`DebugEnhancer.kext` also stays disabled in `Kernel -> Add`; re-enable `Target = 67` / `AppleDebug = True` / `DebugEnhancer` when capturing R&D logs).
 

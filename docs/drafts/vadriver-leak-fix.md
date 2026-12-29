@@ -216,14 +216,14 @@ Findings:
 3. Firefox GPU Helper denied lookups (com.apple.dock.fullscreen, com.apple.coredrag) are standard macOS sandbox restrictions on the Firefox GPU process, not GPU/Hackintosh driver bugs.
 4. kernel task_info(flavor=22) task_info_count=90 > TASK_VM_INFO_COUNT=89 is a Sonoma 14.8.9 warning for apps built against SDK 27.x. Both Firefox 162.0.2 (sdk 27.2.0) and WhatsApp (sdk 27.0.0) emit it; harmless and not driver-patchable.
 
-## 6. Known open items and honest gaps
+## 6. Open items and limitations
 
 1. XeAV1 and XeVPx cold-start before Metal loads: in a fresh non-Metal process, AV1 attempt 0 returns -12906 before succeeding on attempt 1 (calling MTLCopyAllDevices() first yields status=0 on attempt 0). For VP9 and VP8, all 3 attempts returned -12906 until MTLDriver loaded XeVPxLdr in that process. GUI apps (Chrome, Preview, QuickLook) load Metal first so this only affects cold CLI callers.
 2. Note on non-interactive Metal CLI tools: MTLCreateSystemDefaultDevice() returns nil in non-interactive SSH shells on Sonoma 14.8.9 (MTLCopyAllDevices() returns the 1 Intel GPU cleanly).
-3. VP9 full frame pixel decode: VP9_p0_0f_x30 verified HW session creation and 0 leaks (hw=1, +0), not full decoded VP9 bitstream output in this session.
+3. VP9 full frame pixel decode: VP9_p0_0f_x30 verified HW session creation and 0 leaks (hw=1, +0), not full decoded VP9 bitstream output here.
 4. cap[15] (0x80/0x2, AVD Error: ME not loaded): returns cs=7 with leaked_uc=1 (0 heap leaks). Not hit during normal H.264/HEVC/AV1/VP9/MPEG2/MPEG4/VC1 playback; 8 occurrences of "ME not loaded" appeared in the boot log scan (likely from our cap[15] audit runs and/or log-predicate echoes, not individually filtered).
 5. cap[20] (0x1/0x400): returned cs=0 np=0 in the synthetic harness, so its cleanup path was verified for non-crash/no-mismatch rather than with a live allocated slot.
 6. Sandbox: MTLCompilerService deny(1) ... /Library/GPUBundles/XeCompilerAdapter.bundle/Contents/MacOS/{adapter.dylib,libigc-tgl.dylib,runtime.igc64.bc} still logs whenever Metal compiles shaders. It did not block 30/30 shader compiles, compute, MPS, CoreImage, or Vision OCR.
 7. Separate paused items outside this patch: YouTube AV1 4x2-tile corruption (HmntX1uDjKs), XeVPx full audit.
-8. Real-world checks still pending user usage: sleep/wake cycles and multi-hour Firefox + Chrome + rapid QuickLook/Preview session after installing VALeakFix.
+8. Still worth watching in daily use: sleep/wake cycles and long Firefox + Chrome + QuickLook/Preview runs after installing VALeakFix.
 9. Upstream report candidate: all 5 bugs in AppleIntelTGLGraphicsVADriver 16.0.32 (0.4.6) are cleanly reproducible and suitable for filing against b00t0x/WhateverXe-Graphics.

@@ -14,7 +14,7 @@ PciRoot(0x0)/Pci(0x1f,0x3) -> layout-id = <62000000> (98)
 
 [AppleALC 1.9.9](https://github.com/AbyanDimas/AppleALC) adds custom ALC236 layout-id 98 for HP 14s-dq5xxx (103c:8a1f, SOF DMIC, no 0x12 internal mic).
 
-### Solved root cause: missing Built-in Output and Apple TV / QuickTime errors
+### Missing Built-in Output and Apple TV / QuickTime errors
 
 Earlier boots with multiple Lilu plugins active failed to expose Built-in Output (causing Apple TV AVCFPlayerItemStatusFailed err=-11800 and QuickTime -66680) and also blocked TGLDmic (GCTL=0x00000000). dmesg with -alcdbg proved why:
 ```text

@@ -2,7 +2,7 @@
 
 Hardware: Intel UHD Graphics 8086:46b3 (rev 0x0c, Alder Lake-U 64 EU), internal AUO eDP 1920x1080 panel scaled 1600x900 @ 60.00 Hz + external HDMI video output, Metal 2, 1536 MB VRAM.
 
-Current production stack on v4.4.0 (macOS Sonoma 14.8.9 / 23J631):
+Current stack (macOS Sonoma 14.8.9 / 23J631):
 - [WhateverXe 0.9.2-hp14s.2](https://github.com/AbyanDimas/WhateverXe/releases/tag/v0.9.2-hp14s.2) (SHA-256 388f3c633e714e8c4bf72389187e10aef1538f8bf58a40ae0ee61e98d600ddc1)
 - AppleIntelTGLCompat 0.8.1 (bundled with WhateverXe)
 - [XeDRMFix 1.1.2](https://github.com/AbyanDimas/XeDRMFix/releases/tag/v1.1.2) (PageGuard 1.1.2-apfs1, SHA-256 1a3b806f468f1109b487a8b140d3dad5a40fcf48b2eaea6c0ac00bddc54a7a85)
@@ -71,7 +71,7 @@ VP9/VP8 test_vt_vpx: vp09 & vp08 VTIsHardwareDecodeSupported=1, UsingHardwareAcc
 Post-stress: IntelAccelerator recoveryCount=0, gartUsedBytes=127 MB / 7.51 GB, 0 GPU Hang/Restart
 ```
 
-Honest gap: cold CLI callers that invoke VideoToolbox before Metal loads return -12906 on XeAV1 attempt 0 and on XeVPx until MTLDriver loads XeVPxLdr (GUI apps load Metal first).
+Note: cold CLI callers that invoke VideoToolbox before Metal loads return -12906 on XeAV1 attempt 0 and on XeVPx until MTLDriver loads XeVPxLdr (GUI apps load Metal first).
 
 ## 2026-12-25 XeAV1/XeVPx bundle fixes
 

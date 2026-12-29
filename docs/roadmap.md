@@ -7,7 +7,7 @@ Completed items from earlier roadmaps (now live on internal EFI disk0s1):
 - Lilu 4096 B trampoline exhaustion blocking AppleALC: solved via Lilu 1.7.3 (16384 B).
 - Wi-Fi roaming/hidden-SSID/TX drops: solved via AirPortRTW 1.3.1b5-hp14s.8 + rtwcc=ID + -rtwnoawdlhop.
 - SMCProcessor RAPL 0.00 W flicker: solved via SMCProcessor 1.3.9.
-- TGLDmic CSME/HECI 00:16.0 hardening and shutdown cleanup: solved via TGLDmic 0.5.6 + TGLDmic.driver 0.5.6.
+- TGLDmic CSME/HECI 00:16.0 checks and shutdown cleanup: fixed via TGLDmic 0.5.6 + TGLDmic.driver 0.5.6.
 - AppleHDA virtual tap 44.1/48 kHz call overload: fixed via HP14SAudioTapFix 1.0.0 (loaded on internal EFI disk0s1).
 - VP8 keyframe probabilities, 128-byte pitch align, and IOObjectRelease lifetime in /Library/GPUBundles/{XeAV1,XeVPx}.bundle: installed 2026-12-25.
 - AppleIntelTGLGraphicsVADriver 16.0.32 IGAccelSharedUserClient leaks: fixed via VALeakFix (docs/drafts/vadriver-leak-fix.md), installed 2026-12-29.
