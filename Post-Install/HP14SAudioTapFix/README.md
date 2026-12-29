@@ -14,6 +14,14 @@ Boot-args:
 
 AppleHDAEngine::publishAvailableFormatsForVirtualStream returns IOReturn (uint32_t, 0 = success). The hook must return the original uint32_t value; returning void left garbage in %eax and triggered AppleHDAEngine assertion line 7600, dropping the virtual tap stream.
 
+## Files in this folder
+
+- AudioTapPolicy.hpp: state machine (kMaxBuffered = 8) buffering 44100 Hz entries and replaying them only when -hp14saudiotapkeep44 is set or no 48000 Hz format was seen
+- HP14SAudioTapFix.cpp: Lilu plugin hooks on AppleHDAEngine::publishAvailableFormatsForVirtualStream and IOAudioStream::addAvailableFormat
+- Info.plist: bundle ID local.hp14s.HP14SAudioTapFix (1.0.0), depends on as.vit9696.Lilu 1.4.7, OSBundleRequired Root
+- kmod_info.c: explicit kmod_info declaration
+- test_tap_filter.cpp: standalone host unit tests for AudioTapPolicy
+
 ## Status (2026-12-28)
 
 - Promoted to internal EFI disk0s1 at Kernel->Add[21] (after AppleALC.kext), MinKernel 23.0.0.
