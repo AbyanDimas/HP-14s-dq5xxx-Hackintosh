@@ -304,6 +304,7 @@ python3 .github/scripts/verify_efi.py --mode all
 - Test risky kext/SSDT changes on a USB OPENCORE drive first (boot menu F9).
 - After copying, confirm SHA-256 matches, remove any AppleDouble (._*) files, and unmount disk0s1 cleanly.
 
-## Post-Install
+## Post-Install and OS updates
 
-See [Post-Install/README.md](Post-Install/README.md) after first boot for WhateverXe-Graphics, XeAV1/XeVPx bundles, MetalDriver compute fixes, VALeakFix, TGLDmic.driver, HP14SAudioTapFix, pmset, VoltageShift, and Discord settings.
+- After first boot: [Post-Install/README.md](Post-Install/README.md) (WhateverXe-Graphics, XeAV1/XeVPx bundles, MetalDriver compute fixes, VALeakFix, TGLDmic.driver, HP14SAudioTapFix, pmset, VoltageShift, Discord settings).
+- Before and after macOS updates (plus repo clone commands): [Update-OS/README.md](Update-OS/README.md).

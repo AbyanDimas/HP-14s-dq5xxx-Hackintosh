@@ -13,6 +13,7 @@ Personal OpenCore 1.0.8 EFI and notes for HP Laptop 14s-dq5xxx (Board 8A1F, BIOS
 
 - OpenCore configuration notes: [INSTALLATION_GUIDE_OPENCORE.md](INSTALLATION_GUIDE_OPENCORE.md)
 - Post-install packages and scripts: [Post-Install/README.md](Post-Install/README.md)
+- OS update checklist and repo clone guide: [Update-OS/README.md](Update-OS/README.md)
 - Raw ACPI and Linux dumps: [ACPI-Linux-Dumps/](ACPI-Linux-Dumps)
 - Notes in docs/:
   - [System Status and File Hashes](docs/status.md)

@@ -127,6 +127,8 @@ pmset -g
 
 ## 8. After a macOS update
 
+For the full pre-update backup, major upgrade checklist, verification commands, and git clone commands for all repos/forks, see [Update-OS/README.md](../Update-OS/README.md).
+
 1. Run ./Post-Install/restore-after-update.sh to restore the VoltageShift LaunchDaemon and pmset settings.
 2. Check whether /Library/Extensions and /Library/GPUBundles still have WhateverXe-Graphics-0.4.6.pkg; reinstall the pkg if wiped.
 3. Verify patched bundles if reinstalled:
