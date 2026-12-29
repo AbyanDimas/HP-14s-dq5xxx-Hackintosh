@@ -126,5 +126,5 @@ Audio / SMC / Sleep:
 - Always test risky EFI/kext changes on USB OPENCORE first, back up live ESP files before overwriting, verify SHA-256 byte-for-byte after copy, check zero AppleDouble (._*) files, verify disk0s1 is Mounted: No, and get explicit user approval before rebooting.
 - Rollback paths: boot from untouched USB OPENCORE (F9), restore from local Desktop backup, or toggle AirPort_RTW88.kext ON and AirPortRTW.kext OFF in config.plist.
 - Never add -s0ixacnortc on BIOS F.22 (causes CMOS 502 reset). Do not enable s0ixtrace= casually.
-- Keep `Lilu` trampoline at 16384 B when modifying Lilu plugins; check `nm` entrypoints, `nm -u`, `otool -hv`, and `plutil -lint` on every built kext.
+- Keep Lilu trampoline at 16384 B when modifying Lilu plugins; check nm entrypoints, nm -u, otool -hv, and plutil -lint on every built kext.
 - Useful subsystem docs: [networking.md](networking.md), [graphics.md](graphics.md), [audio-mic.md](audio-mic.md), [sleep-power-thermal.md](sleep-power-thermal.md), [input-usb-battery.md](input-usb-battery.md), [roadmap.md](roadmap.md).
